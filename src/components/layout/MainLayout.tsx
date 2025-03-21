@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { 
   Home, 
   CalendarDays, 
@@ -10,9 +10,11 @@ import {
   Utensils, 
   CheckCircle, 
   Menu,
-  X 
+  X,
+  LogIn
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
 
 interface MainLayoutProps {
   children: React.ReactNode;
@@ -36,6 +38,7 @@ const navigation: NavItem[] = [
 
 export function MainLayout({ children }: MainLayoutProps) {
   const location = useLocation();
+  const navigate = useNavigate();
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
 
@@ -57,6 +60,10 @@ export function MainLayout({ children }: MainLayoutProps) {
       window.removeEventListener('resize', checkIfMobile);
     };
   }, []);
+
+  const handleAuthRedirect = () => {
+    navigate('/auth');
+  };
 
   return (
     <div className="min-h-screen flex bg-background">
@@ -121,10 +128,19 @@ export function MainLayout({ children }: MainLayoutProps) {
               <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
                 <User size={20} className="text-primary" />
               </div>
-              <div>
-                <p className="text-sm font-medium">Guest User</p>
-                <p className="text-xs text-gray-500">Sign in to save progress</p>
+              <div className="flex-1">
+                <p className="text-sm font-medium">Гість</p>
+                <p className="text-xs text-gray-500">Авторизуйтеся щоб зберігати прогрес</p>
               </div>
+              <Button
+                variant="outline"
+                size="sm"
+                className="flex items-center"
+                onClick={handleAuthRedirect}
+              >
+                <LogIn className="h-4 w-4 mr-1" />
+                <span className="hidden sm:inline">Увійти</span>
+              </Button>
             </div>
           </div>
         </div>
