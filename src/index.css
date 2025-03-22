@@ -133,7 +133,7 @@ html, body {
   background: rgba(255, 255, 255, 0.6);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(200, 200, 200, 0.28);
 }
 
 .glass-dark {
@@ -193,4 +193,26 @@ html, body {
 /* Avatar styling */
 .avatar-ring {
   box-shadow: 0 0 0 2px hsl(var(--primary));
+}
+
+/* Width and background of the scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+/* Track (background of the scrollbar) */
+::-webkit-scrollbar-track {
+  background: #ffffff;
+  border-radius: 10px;
+}
+
+/* Handle (movable part) */
+::-webkit-scrollbar-thumb {
+  background: #0DA2E7;
+  border-radius: 10px;
+}
+
+/* Handle on hover */
+::-webkit-scrollbar-thumb:hover {
+  background: #0b8eca;
 }

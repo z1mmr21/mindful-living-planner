@@ -122,27 +122,6 @@ export function MainLayout({ children }: MainLayoutProps) {
               );
             })}
           </nav>
-          
-          <div className="mt-auto px-4">
-            <div className="glass rounded-lg p-4 flex items-center space-x-3">
-              <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
-                <User size={20} className="text-primary" />
-              </div>
-              <div className="flex-1">
-                <p className="text-sm font-medium">Гість</p>
-                <p className="text-xs text-gray-500">Авторизуйтеся щоб зберігати прогрес</p>
-              </div>
-              <Button
-                variant="outline"
-                size="sm"
-                className="flex items-center"
-                onClick={handleAuthRedirect}
-              >
-                <LogIn className="h-4 w-4 mr-1" />
-                <span className="hidden sm:inline">Увійти</span>
-              </Button>
-            </div>
-          </div>
         </div>
       </div>
 

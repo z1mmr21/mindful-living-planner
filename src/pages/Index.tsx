@@ -31,10 +31,10 @@ const Index = () => {
         </div>
         
         <div className="mt-4 sm:mt-0">
-          <button className="bg-primary text-white px-4 py-2 rounded-lg flex items-center hover:bg-primary/90 transition-colors">
+          <a href='/profile' className="bg-primary text-white px-4 py-2 rounded-lg flex items-center hover:bg-primary/90 transition-colors">
             <span>Your Profile</span>
             <ArrowRight className="ml-2 h-4 w-4" />
-          </button>
+          </a>
         </div>
       </div>
 

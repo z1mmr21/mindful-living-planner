@@ -199,7 +199,7 @@ const Analytics = () => {
         </div>
         
         {/* Weekly Summary */}
-        <div className="glass rounded-xl p-6">
+        {/* <div className="glass rounded-xl p-6">
           <div className="flex justify-between items-center mb-6">
             <h2 className="text-lg font-bold">Weekly Summary</h2>
             <LineChart className="h-5 w-5 text-gray-400" />
@@ -265,9 +265,9 @@ const Analytics = () => {
             </ul>
           </div>
         </div>
-        
+         */}
         {/* Achievements and Streaks */}
-        <div className="glass rounded-xl p-6">
+        {/* <div className="glass rounded-xl p-6">
           <div className="flex justify-between items-center mb-6">
             <h2 className="text-lg font-bold">Achievements</h2>
             <TrendingUp className="h-5 w-5 text-gray-400" />
@@ -328,7 +328,7 @@ const Analytics = () => {
               </button>
             </div>
           </div>
-        </div>
+        </div> */}
       </div>
     </div>
   );
