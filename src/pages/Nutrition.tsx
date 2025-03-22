@@ -80,6 +80,7 @@ const sampleFoods = [
 const Nutrition = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [activeTab, setActiveTab] = useState("all");
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [dailyLog, setDailyLog] = useState<any[]>([]);
   
   // Filter foods based on search and category

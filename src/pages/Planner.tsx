@@ -81,14 +81,14 @@ const Planner = () => {
       </div>
 
       {/* Calendar Header */}
-      <div className="glass rounded-xl p-6 mb-8">
+      <div className="glass rounded-xl p-6 mb-8 w-96">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center">
             <CalendarDays className="h-5 w-5 text-primary mr-2" />
             <h2 className="text-xl font-bold">{currentMonth} {currentYear}</h2>
           </div>
           
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-1">
             <button className="p-2 rounded-full hover:bg-gray-100">
               <ChevronLeft className="h-5 w-5" />
             </button>
@@ -99,7 +99,7 @@ const Planner = () => {
         </div>
         
         {/* Calendar Days */}
-        <div className="grid grid-cols-7 gap-1 mb-2">
+        <div className="grid grid-cols-7 gap-3 mb-2">
           {days.map(day => (
             <div key={day} className="text-center text-sm font-medium text-gray-500 py-2">
               {day}
@@ -108,7 +108,7 @@ const Planner = () => {
         </div>
         
         {/* Calendar Grid */}
-        <div className="grid grid-cols-7 gap-1">
+        <div className="grid grid-cols-7 gap-3">
           {monthDays.map(day => {
             const isCurrentDay = day === currentDay;
             const isSelected = day === selectedDate;
