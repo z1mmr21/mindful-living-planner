@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -12,12 +12,12 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-
+import { AuthContext } from "@/context/Auth/AuthProvider";
 // Form schemas
 const loginSchema = z.object({
   email: z.string().email({ message: "Введіть дійсну електронну адресу" }),
-  password: z.string().min(6, {
-    message: "Пароль має містити не менше 6 символів",
+  password: z.string().min(5, {
+    message: "Пароль має містити не менше 5 символів",
   }),
 });
 
@@ -26,11 +26,11 @@ const registerSchema = z.object({
     message: "Ім'я має містити не менше 2 символів",
   }),
   email: z.string().email({ message: "Введіть дійсну електронну адресу" }),
-  password: z.string().min(6, {
-    message: "Пароль має містити не менше 6 символів",
+  password: z.string().min(5, {
+    message: "Пароль має містити не менше 5 символів",
   }),
-  confirmPassword: z.string().min(6, {
-    message: "Пароль має містити не менше 6 символів",
+  confirmPassword: z.string().min(5, {
+    message: "Пароль має містити не менше 5 символів",
   }),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Паролі не збігаються",
@@ -46,6 +46,14 @@ const Auth = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const { toast } = useToast();
   const navigate = useNavigate();
+
+  const { user, login, register } = useContext(AuthContext);
+
+  useEffect(() => {
+    if (user) {
+      navigate('/')
+    }
+  }, [user, navigate])
 
   // Login form
   const loginForm = useForm<LoginFormValues>({
@@ -70,21 +78,25 @@ const Auth = () => {
   const onLoginSubmit = (data: LoginFormValues) => {
     console.log("Login data:", data);
 
-    // Here you would implement actual authentication logic
-    // For now, we'll mock a successful login
+    const { email, password } = data;
+
+    login(email, password);
+
     toast({
       title: "Успішний вхід",
       description: "Ласкаво просимо назад до Mindful Living!",
     });
-    
+
     navigate("/");
   };
 
   const onRegisterSubmit = (data: RegisterFormValues) => {
     console.log("Register data:", data);
+    
+    const { email, password, name: fullName, confirmPassword } = data;
 
-    // Here you would implement actual registration logic
-    // For now, we'll mock a successful registration
+    register(email, password, fullName, confirmPassword)
+
     toast({
       title: "Реєстрація успішна",
       description: "Ласкаво просимо до Mindful Living! Перевірте ваш email для підтвердження.",
@@ -94,6 +106,11 @@ const Auth = () => {
   };
 
   const toggleMode = () => {
+    if (mode === "login") {
+      registerForm.reset(); // Reset the register form
+    } else {
+      loginForm.reset(); // Reset the login form
+    }
     setMode(mode === "login" ? "register" : "login");
   };
 
@@ -123,7 +140,7 @@ const Auth = () => {
                     name="email"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Електронна адреса</FormLabel>
+                        <FormLabel className="text-gray-900">Електронна адреса</FormLabel>
                         <FormControl>
                           <div className="relative">
                             <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
@@ -143,7 +160,7 @@ const Auth = () => {
                     name="password"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Пароль</FormLabel>
+                        <FormLabel className="text-gray-900">Пароль</FormLabel>
                         <FormControl>
                           <div className="relative">
                             <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
