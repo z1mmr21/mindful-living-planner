@@ -1,31 +1,42 @@
-import React, { createContext, useState, useEffect } from 'react';
-import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
 import axios from 'axios';
+import { createContext } from 'react';
 
 export const AuthContext = createContext({
   user: null,
+  loading: true, // Add a loading state
   login: (email: string, password: string) => {},
-  logout: () => {}
+  logout: () => {},
+  register: (email: string, password: string, fullName: string, confirmPassword: string) => {},
 });
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true); // Initialize loading state
 
   useEffect(() => {
     const token = localStorage.getItem('token');
+
     if (token) {
-      axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-      axios.get('/api/me')
-        .then(({ data }) => setUser(data))
-        .catch(() => logout());
+      setUser('dummy');
+      // axios.defaults.headers.common['Authorization'] = Bearer ${token};
+      // axios.get('/api/me')
+      //   .then(({ data }) => setUser(data))
+      //   .catch(() => console.log('no data'));
     }
+    setLoading(false);
   }, []);
 
-  const login = async (email, password) => {
-    const { data } = await axios.post('/api/login', { email, password });
+  const login = async (email: string, password: string) => {
+    const { data } = await axios.post(`${import.meta.env.VITE_API_URL}/Authentication/login`, { email, password });
+
+    if (!data.flag) {
+      return data.message;
+    }
+
     localStorage.setItem('token', data.token);
     axios.defaults.headers.common['Authorization'] = `Bearer ${data.token}`;
-    setUser(data.user);
+    setUser('dummy');
   };
 
   const logout = () => {
@@ -34,8 +45,14 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
+  const register = async (email: string, password: string, fullName: string, confirmPassword: string) => {
+    await axios.post(`${import.meta.env.VITE_API_URL}/Authentication/register`, { email, password, fullName, confirmPassword });
+
+    login(email, password);
+  };
+
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, logout, register }}>
       {children}
     </AuthContext.Provider>
   );
