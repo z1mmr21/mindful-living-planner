@@ -17,21 +17,21 @@ import { AuthContext } from "@/context/Auth/AuthProvider";
 // Form schemas
 const loginSchema = z.object({
   email: z.string().email({ message: "Введіть дійсну електронну адресу" }),
-  password: z.string().min(6, {
-    message: "Пароль має містити не менше 6 символів",
+  password: z.string().min(5, {
+    message: "Пароль має містити не менше 5 символів",
   }),
 });
 
 const registerSchema = z.object({
-  name: z.string().min(6, {
-    message: "Ім'я має містити не менше 6 символів",
+  name: z.string().min(5, {
+    message: "Ім'я має містити не менше 5 символів",
   }),
   email: z.string().email({ message: "Введіть дійсну електронну адресу" }),
-  password: z.string().min(6, {
-    message: "Пароль має містити не менше 6 символів",
+  password: z.string().min(5, {
+    message: "Пароль має містити не менше 5 символів",
   }),
-  confirmPassword: z.string().min(6, {
-    message: "Пароль має містити не менше 6 символів",
+  confirmPassword: z.string().min(5, {
+    message: "Пароль має містити не менше 5 символів",
   }),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Паролі не збігаються",
@@ -101,6 +101,8 @@ const Auth = () => {
 
   const onRegisterSubmit = async (data: RegisterFormValues) => {
     try {
+
+      console.log(data);
       await register(data.email, data.password, data.name, data.confirmPassword);
       
       toast({
@@ -122,11 +124,19 @@ const Auth = () => {
 
   const toggleMode = () => {
     if (mode === "login") {
-      registerForm.reset(); // Reset the register form
       setMode("register");
+      loginForm.reset({
+        email: "",
+        password: "",
+      });
     } else {
-      loginForm.reset(); // Reset the login form
       setMode("login");
+      registerForm.reset({
+        name: "",
+        email: "",
+        password: "",
+        confirmPassword: "",
+      });
     }
   };
 
@@ -149,7 +159,7 @@ const Auth = () => {
           </CardHeader>
           <CardContent>
             {mode === "login" ? (
-              <Form {...loginForm}>
+              <Form {...loginForm} key={mode}>
                 <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="space-y-4">
                   <FormField
                     control={loginForm.control}
@@ -228,10 +238,7 @@ const Auth = () => {
                             <Input
                               placeholder="Ваше ім'я"
                               className="pl-10"
-                              onChange={field.onChange}
-                              onBlur={field.onBlur}
-                              value={field.value}
-                              name={field.name}
+                              {...field}
                             />
                           </div>
                         </FormControl>
@@ -251,10 +258,7 @@ const Auth = () => {
                             <Input 
                               placeholder="your@email.com" 
                               className="pl-10" 
-                              onChange={field.onChange}
-                              onBlur={field.onBlur}
-                              value={field.value}
-                              name={field.name}
+                              {...field}
                             />
                           </div>
                         </FormControl>
@@ -315,10 +319,7 @@ const Auth = () => {
                               type={showConfirmPassword ? "text" : "password"} 
                               placeholder="••••••" 
                               className="pl-10" 
-                              onChange={field.onChange}
-                              onBlur={field.onBlur}
-                              value={field.value}
-                              name={field.name}
+                              {...field}
                             />
                             <Button
                               type="button"
