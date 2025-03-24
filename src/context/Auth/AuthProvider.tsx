@@ -36,7 +36,22 @@ export const AuthProvider = ({ children }) => {
 
     localStorage.setItem('token', data.token);
     axios.defaults.headers.common['Authorization'] = `Bearer ${data.token}`;
-    setUser('dummy');
+    
+    const { data: userTokenData } = await axios.get(`${import.meta.env.VITE_API_URL}/Me`);
+
+    const response = await axios.get(`${import.meta.env.VITE_API_URL}/UserProfile/single/${userTokenData.userId}`);
+
+    if (response.status === 204) {
+      const res = await axios.post(`${import.meta.env.VITE_API_URL}/UserProfile/add`, {
+        applicationUserId: userTokenData.userId,
+      });
+
+      const userDataResponse = await axios.get(`${import.meta.env.VITE_API_URL}/UserProfile/single/${userTokenData.userId}`);
+      
+      setUser(userDataResponse.data)
+    }
+
+    setUser(response.data);
   };
 
   const logout = () => {
@@ -46,12 +61,12 @@ export const AuthProvider = ({ children }) => {
   };
 
   const register = async (email: string, password: string, fullName: string, confirmPassword: string) => {
-    console.log(email, password, fullName, confirmPassword)
     const response = await axios.post(`${import.meta.env.VITE_API_URL}/Authentication/register`, { email, password, fullName, confirmPassword });
-    console.log(response)
-    if (response)
 
-    login(email, password);
+    if (response.statusText === "OK") {
+      login(email, password);
+    }
+
   };
 
   return (
