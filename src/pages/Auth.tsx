@@ -1,4 +1,3 @@
-
 import { useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -17,21 +16,21 @@ import { AuthContext } from "@/context/Auth/AuthProvider";
 // Form schemas
 const loginSchema = z.object({
   email: z.string().email({ message: "Введіть дійсну електронну адресу" }),
-  password: z.string().min(5, {
-    message: "Пароль має містити не менше 5 символів",
+  password: z.string().min(6, {
+    message: "Пароль має містити не менше 6 символів",
   }),
 });
 
 const registerSchema = z.object({
-  name: z.string().min(2, {
-    message: "Ім'я має містити не менше 2 символів",
+  name: z.string().min(6, {
+    message: "Ім'я має містити не менше 6 символів",
   }),
   email: z.string().email({ message: "Введіть дійсну електронну адресу" }),
-  password: z.string().min(5, {
-    message: "Пароль має містити не менше 5 символів",
+  password: z.string().min(6, {
+    message: "Пароль має містити не менше 6 символів",
   }),
-  confirmPassword: z.string().min(5, {
-    message: "Пароль має містити не менше 5 символів",
+  confirmPassword: z.string().min(6, {
+    message: "Пароль має містити не менше 6 символів",
   }),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Паролі не збігаються",
@@ -63,7 +62,7 @@ const Auth = () => {
       email: "",
       password: "",
     },
-    mode: "onChange", // Use onChange instead of onSubmit to prevent blocking input after errors
+    mode: "onSubmit",
   });
 
   // Register form
@@ -75,7 +74,7 @@ const Auth = () => {
       password: "",
       confirmPassword: "",
     },
-    mode: "onChange", // Use onChange instead of onSubmit to prevent blocking input after errors
+    mode: "onSubmit",
   });
 
   const onLoginSubmit = async (data: LoginFormValues) => {
