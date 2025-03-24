@@ -46,7 +46,10 @@ export const AuthProvider = ({ children }) => {
   };
 
   const register = async (email: string, password: string, fullName: string, confirmPassword: string) => {
-    await axios.post(`${import.meta.env.VITE_API_URL}/Authentication/register`, { email, password, fullName, confirmPassword });
+    console.log(email, password, fullName, confirmPassword)
+    const response = await axios.post(`${import.meta.env.VITE_API_URL}/Authentication/register`, { email, password, fullName, confirmPassword });
+    console.log(response)
+    if (response)
 
     login(email, password);
   };
