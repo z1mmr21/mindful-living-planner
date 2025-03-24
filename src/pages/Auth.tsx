@@ -156,7 +156,7 @@ const Auth = () => {
                     name="email"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-gray-900">Електронна адреса</FormLabel>
+                        <FormLabel>Електронна адреса</FormLabel>
                         <FormControl>
                           <div className="relative">
                             <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
@@ -176,7 +176,7 @@ const Auth = () => {
                     name="password"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-gray-900">Пароль</FormLabel>
+                        <FormLabel>Пароль</FormLabel>
                         <FormControl>
                           <div className="relative">
                             <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
@@ -226,9 +226,12 @@ const Auth = () => {
                           <div className="relative">
                             <User className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                             <Input
-                              placeholder="Ваше ім'я" 
+                              placeholder="Ваше ім'я"
                               className="pl-10"
-                              {...field}
+                              onChange={field.onChange}
+                              onBlur={field.onBlur}
+                              value={field.value}
+                              name={field.name}
                             />
                           </div>
                         </FormControl>
@@ -248,7 +251,10 @@ const Auth = () => {
                             <Input 
                               placeholder="your@email.com" 
                               className="pl-10" 
-                              {...field} 
+                              onChange={field.onChange}
+                              onBlur={field.onBlur}
+                              value={field.value}
+                              name={field.name}
                             />
                           </div>
                         </FormControl>
@@ -269,7 +275,10 @@ const Auth = () => {
                               type={showPassword ? "text" : "password"} 
                               placeholder="••••••" 
                               className="pl-10" 
-                              {...field} 
+                              onChange={field.onChange}
+                              onBlur={field.onBlur}
+                              value={field.value}
+                              name={field.name}
                             />
                             <Button
                               type="button"
@@ -306,7 +315,10 @@ const Auth = () => {
                               type={showConfirmPassword ? "text" : "password"} 
                               placeholder="••••••" 
                               className="pl-10" 
-                              {...field} 
+                              onChange={field.onChange}
+                              onBlur={field.onBlur}
+                              value={field.value}
+                              name={field.name}
                             />
                             <Button
                               type="button"
