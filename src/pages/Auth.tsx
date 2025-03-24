@@ -13,6 +13,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { AuthContext } from "@/context/Auth/AuthProvider";
+
 // Form schemas
 const loginSchema = z.object({
   email: z.string().email({ message: "Введіть дійсну електронну адресу" }),
@@ -62,6 +63,7 @@ const Auth = () => {
       email: "",
       password: "",
     },
+    mode: "onChange", // Use onChange instead of onSubmit to prevent blocking input after errors
   });
 
   // Register form
@@ -73,45 +75,63 @@ const Auth = () => {
       password: "",
       confirmPassword: "",
     },
+    mode: "onChange", // Use onChange instead of onSubmit to prevent blocking input after errors
   });
 
-  const onLoginSubmit = (data: LoginFormValues) => {
-    console.log("Login data:", data);
-
-    const { email, password } = data;
-
-    login(email, password);
-
-    toast({
-      title: "Успішний вхід",
-      description: "Ласкаво просимо назад до Mindful Living!",
-    });
-
-    navigate("/");
+  const onLoginSubmit = async (data: LoginFormValues) => {
+    try {
+      await login(data.email, data.password);
+      
+      toast({
+        title: "Успішний вхід",
+        description: "Ласкаво просимо назад до Mindful Living!",
+      });
+  
+      navigate("/");
+    } catch (error) {
+      console.error("Login error:", error);
+      
+      toast({
+        title: "Помилка входу",
+        description: "Перевірте ваші облікові дані та спробуйте знову",
+        variant: "destructive", 
+      });
+      
+      // Don't reset form on error to allow user to fix inputs
+    }
   };
 
-  const onRegisterSubmit = (data: RegisterFormValues) => {
-    console.log("Register data:", data);
-    
-    const { email, password, name: fullName, confirmPassword } = data;
-
-    register(email, password, fullName, confirmPassword)
-
-    toast({
-      title: "Реєстрація успішна",
-      description: "Ласкаво просимо до Mindful Living! Перевірте ваш email для підтвердження.",
-    });
-    
-    navigate("/");
+  const onRegisterSubmit = async (data: RegisterFormValues) => {
+    try {
+      await register(data.email, data.password, data.name, data.confirmPassword);
+      
+      toast({
+        title: "Реєстрація успішна",
+        description: "Ласкаво просимо до Mindful Living! Перевірте ваш email для підтвердження.",
+      });
+      
+      navigate("/");
+    } catch (error) {
+      console.error("Registration error:", error);
+      
+      toast({
+        title: "Помилка реєстрації",
+        description: "Перевірте введені дані та спробуйте знову",
+        variant: "destructive",
+      });
+      
+      // Don't reset form on error to allow user to fix inputs
+    }
   };
 
   const toggleMode = () => {
     if (mode === "login") {
       registerForm.reset(); // Reset the register form
+      setMode("register");
     } else {
       loginForm.reset(); // Reset the login form
+      setMode("login");
     }
-    setMode(mode === "login" ? "register" : "login");
   };
 
   return (
@@ -211,7 +231,7 @@ const Auth = () => {
                             <User className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                             <Input 
                               placeholder="Ваше ім'я" 
-                              className="pl-10" 
+                              className="pl-10"
                               {...field} 
                             />
                           </div>
@@ -329,6 +349,7 @@ const Auth = () => {
                   <button
                     onClick={toggleMode}
                     className="text-primary hover:underline"
+                    type="button"
                   >
                     Зареєструватись
                   </button>
@@ -339,6 +360,7 @@ const Auth = () => {
                   <button
                     onClick={toggleMode}
                     className="text-primary hover:underline"
+                    type="button"
                   >
                     Увійти
                   </button>
