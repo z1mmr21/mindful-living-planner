@@ -1,3 +1,4 @@
+
 import { useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -95,8 +96,6 @@ const Auth = () => {
         description: "Перевірте ваші облікові дані та спробуйте знову",
         variant: "destructive", 
       });
-      
-      // Don't reset form on error to allow user to fix inputs
     }
   };
 
@@ -118,8 +117,6 @@ const Auth = () => {
         description: "Перевірте введені дані та спробуйте знову",
         variant: "destructive",
       });
-      
-      // Don't reset form on error to allow user to fix inputs
     }
   };
 
@@ -228,10 +225,10 @@ const Auth = () => {
                         <FormControl>
                           <div className="relative">
                             <User className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                            <Input 
+                            <Input
                               placeholder="Ваше ім'я" 
                               className="pl-10"
-                              {...field} 
+                              {...field}
                             />
                           </div>
                         </FormControl>

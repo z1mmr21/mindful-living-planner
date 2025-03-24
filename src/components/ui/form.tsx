@@ -89,12 +89,12 @@ const FormLabel = React.forwardRef<
   React.ElementRef<typeof LabelPrimitive.Root>,
   React.ComponentPropsWithoutRef<typeof LabelPrimitive.Root>
 >(({ className, ...props }, ref) => {
-  const { formItemId } = useFormField()
+  const { error, formItemId } = useFormField()
 
-  return (
+  return ( 
     <Label
       ref={ref}
-      className={cn(className)}
+      className={cn(error ? "" : "", className)}
       htmlFor={formItemId}
       {...props}
     />
