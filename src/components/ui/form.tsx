@@ -90,7 +90,6 @@ const FormLabel = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof LabelPrimitive.Root>
 >(({ className, ...props }, ref) => {
   const { formItemId } = useFormField()
-  // Removed error class from label to prevent red text on error
 
   return (
     <Label
