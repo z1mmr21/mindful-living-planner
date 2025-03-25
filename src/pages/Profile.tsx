@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { 
   User, 
   Mail, 
@@ -13,38 +13,77 @@ import {
   Save,
   X
 } from 'lucide-react';
+import { AuthContext } from '@/context/Auth/AuthProvider';
+import axios from 'axios';
+
+enum FitnessGoal {
+  'Lose weight',
+  'Maintain weight',
+  'Gain weight',
+  'Build muscle',
+  'Improve fitness',
+}
+
+enum ActivityLevel {
+  'Sedentary',
+  'Light',
+  'Moderate',
+  'Active',
+  'Very active',
+}
+
+enum Gender {
+  "Male",
+  "Female",
+  "Other",
+  "Prefer not to say"
+}
+
 
 const Profile = () => {
   const [editMode, setEditMode] = useState(false);
-  
-  // Sample user data
-  const [user, setUser] = useState({
-    name: 'Guest User',
-    email: 'guest@example.com',
-    age: 28,
-    gender: 'Male',
-    height: 175,
-    weight: 70,
-    goal: 'Maintain weight',
-    activityLevel: 'Moderate',
+  const { user } = useContext(AuthContext)
+  // Sample userInfo data
+  const [userInfo, setUserInfo] = useState({
+    name: user.name,
+    email: user.email,
+    age: user.dateOfBirth,
+    gender: user.gender,
+    height: user.height,
+    weight: user.weight,
+    goal: user.fitnessGoal,
+    activityLevel: user.activityLevel,
     avatar: '' // In a real app, this would be a URL
   });
   
+  console.log(user)
   // Form state
-  const [formData, setFormData] = useState({ ...user });
+  const [formData, setFormData] = useState({ ...userInfo });
   
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
   
-  const handleSave = () => {
-    setUser({ ...formData });
+  const handleSave = async () => {
+    setUserInfo(() => ({ ...formData }));
+    console.log(formData)
+    await axios.put(`${import.meta.env.VITE_API_URL}/UserProfile/update`, {
+      id: user.id,
+      applicationUserId: user.applicationUserId,
+      weight: formData.weight,
+      height: formData.height,
+      dateOfBirth: formData.age,
+      activityLevel: formData.activityLevel,
+      fitnessGoal: formData.goal,
+      gender: formData.gender,
+    })
+
     setEditMode(false);
   };
   
   const handleCancel = () => {
-    setFormData({ ...user });
+    setFormData({ ...userInfo });
     setEditMode(false);
   };
 
@@ -92,10 +131,10 @@ const Profile = () => {
           {/* Avatar */}
           <div className="relative">
             <div className="h-24 w-24 rounded-full bg-gray-100 flex items-center justify-center overflow-hidden border-4 border-white shadow-lg">
-              {user.avatar ? (
+              {userInfo.avatar ? (
                 <img 
-                  src={user.avatar} 
-                  alt={user.name} 
+                  src={userInfo.avatar} 
+                  alt={userInfo.name} 
                   className="h-full w-full object-cover" 
                 />
               ) : (
@@ -122,20 +161,20 @@ const Profile = () => {
                   className="text-2xl font-bold w-full bg-transparent border-b border-gray-200 focus:border-primary focus:outline-none pb-1"
                 />
               ) : (
-                <h2 className="text-2xl font-bold">{user.name}</h2>
+                <h2 className="text-2xl font-bold">{userInfo.name}</h2>
               )}
               
               <div className="flex items-center text-gray-500">
                 <Mail className="h-4 w-4 mr-2" />
-                <span>{user.email}</span>
+                <span>{userInfo.email}</span>
               </div>
               
               <div className="flex flex-wrap gap-2 mt-4">
                 <span className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">
-                  {user.goal}
+                  {FitnessGoal[userInfo.goal]}
                 </span>
                 <span className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">
-                  {user.activityLevel} Activity
+                  {ActivityLevel[userInfo.activityLevel]} Activity
                 </span>
               </div>
             </div>
@@ -171,7 +210,7 @@ const Profile = () => {
                     />
                   ) : (
                     <div className="pl-10 w-full p-2 bg-gray-50 border border-gray-100 rounded-md text-gray-700">
-                      {user.name}
+                      {userInfo.name}
                     </div>
                   )}
                 </div>
@@ -198,7 +237,7 @@ const Profile = () => {
                     />
                   ) : (
                     <div className="pl-10 w-full p-2 bg-gray-50 border border-gray-100 rounded-md text-gray-700">
-                      {user.email}
+                      {userInfo.email}
                     </div>
                   )}
                 </div>
@@ -227,7 +266,9 @@ const Profile = () => {
                     />
                   ) : (
                     <div className="pl-10 w-full p-2 bg-gray-50 border border-gray-100 rounded-md text-gray-700">
-                      {user.age} years
+                      {
+                        userInfo.age ? `${userInfo.age} years` : 'Not set'
+                      }
                     </div>
                   )}
                 </div>
@@ -251,14 +292,17 @@ const Profile = () => {
                       onChange={handleChange}
                       className="pl-10 w-full p-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
                     >
-                      <option value="Male">Male</option>
-                      <option value="Female">Female</option>
-                      <option value="Other">Other</option>
-                      <option value="Prefer not to say">Prefer not to say</option>
+                      <option value="" defaultChecked disabled>Not set</option>
+                      <option value="0">Male</option>
+                      <option value="1">Female</option>
+                      <option value="2">Other</option>
+                      <option value="3">Prefer not to say</option>
                     </select>
                   ) : (
                     <div className="pl-10 w-full p-2 bg-gray-50 border border-gray-100 rounded-md text-gray-700">
-                      {user.gender}
+                      {
+                        userInfo.gender ? Gender[userInfo.gender] : 'Not set'
+                      }
                     </div>
                   )}
                 </div>
@@ -327,7 +371,9 @@ const Profile = () => {
                     />
                   ) : (
                     <div className="pl-10 w-full p-2 bg-gray-50 border border-gray-100 rounded-md text-gray-700">
-                      {user.height} cm
+                      {
+                        userInfo.height ? `${userInfo.height} cm` : 'Not set'
+                      }
                     </div>
                   )}
                 </div>
@@ -354,7 +400,9 @@ const Profile = () => {
                     />
                   ) : (
                     <div className="pl-10 w-full p-2 bg-gray-50 border border-gray-100 rounded-md text-gray-700">
-                      {user.weight} kg
+                      {
+                        userInfo.weight ? `${userInfo.weight} kg` : 'Not set'
+                      }
                     </div>
                   )}
                 </div>
@@ -380,15 +428,18 @@ const Profile = () => {
                       onChange={handleChange}
                       className="pl-10 w-full p-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
                     >
-                      <option value="Lose weight">Lose weight</option>
-                      <option value="Maintain weight">Maintain weight</option>
-                      <option value="Gain weight">Gain weight</option>
-                      <option value="Build muscle">Build muscle</option>
-                      <option value="Improve fitness">Improve fitness</option>
+                      <option value="" defaultChecked disabled>Not set</option>
+                      <option value="0">Lose weight</option>
+                      <option value="1">Maintain weight</option>
+                      <option value="2">Gain weight</option>
+                      <option value="3">Build muscle</option>
+                      <option value="4">Improve fitness</option>
                     </select>
                   ) : (
                     <div className="pl-10 w-full p-2 bg-gray-50 border border-gray-100 rounded-md text-gray-700">
-                      {user.goal}
+                      {
+                        userInfo.goal ? FitnessGoal[userInfo.goal] : 'Not set'
+                      }
                     </div>
                   )}
                 </div>
@@ -412,15 +463,18 @@ const Profile = () => {
                       onChange={handleChange}
                       className="pl-10 w-full p-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
                     >
-                      <option value="Sedentary">Sedentary</option>
-                      <option value="Light">Light</option>
-                      <option value="Moderate">Moderate</option>
-                      <option value="Active">Active</option>
-                      <option value="Very Active">Very Active</option>
+                      <option value="" defaultChecked disabled>Not set</option>
+                      <option value="0">Sedentary</option>
+                      <option value="1">Light</option>
+                      <option value="2">Moderate</option>
+                      <option value="3">Active</option>
+                      <option value="4">Very Active</option>
                     </select>
                   ) : (
                     <div className="pl-10 w-full p-2 bg-gray-50 border border-gray-100 rounded-md text-gray-700">
-                      {user.activityLevel}
+                      {
+                        userInfo.activityLevel ? ActivityLevel[userInfo.activityLevel] : 'Not set'
+                      }
                     </div>
                   )}
                 </div>
@@ -434,14 +488,19 @@ const Profile = () => {
               <div className="flex justify-between items-center">
                 <div>
                   <div className="text-2xl font-bold">
-                    {Math.round((user.weight / Math.pow(user.height / 100, 2)) * 10) / 10}
+                    {
+                    Math.round((userInfo.weight / Math.pow(userInfo.height / 100, 2)) * 10) / 10 
+                      ? Math.round((userInfo.weight / Math.pow(userInfo.height / 100, 2)) * 10) / 10 
+                      : 'Set up all health information'
+                    }
                   </div>
                   <div className="text-sm text-gray-500">
                     {(() => {
-                      const bmi = user.weight / Math.pow(user.height / 100, 2);
+                      const bmi = userInfo.weight / Math.pow(userInfo.height / 100, 2);
                       if (bmi < 18.5) return "Underweight";
                       if (bmi < 25) return "Normal weight";
                       if (bmi < 30) return "Overweight";
+                      if (isNaN(bmi)) return "Need more data";
                       return "Obese";
                     })()}
                   </div>
@@ -451,7 +510,7 @@ const Profile = () => {
                   <div 
                     className="h-full bg-primary" 
                     style={{ 
-                      width: `${Math.min(100, (user.weight / Math.pow(user.height / 100, 2)) / 40 * 100)}%` 
+                      width: `${Math.min(100, (userInfo.weight / Math.pow(userInfo.height / 100, 2)) / 40 * 100)}%` 
                     }}
                   ></div>
                 </div>

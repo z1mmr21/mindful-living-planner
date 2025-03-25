@@ -15,16 +15,52 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true); // Initialize loading state
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
+    const fetchUserData = () => {
+      const token = localStorage.getItem('token');
 
-    if (token) {
-      setUser('dummy');
-      // axios.defaults.headers.common['Authorization'] = Bearer ${token};
-      // axios.get('/api/me')
-      //   .then(({ data }) => setUser(data))
-      //   .catch(() => console.log('no data'));
-    }
-    setLoading(false);
+      if (!token) {
+        setLoading(false);
+        return;
+      }
+      
+      axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+      
+      axios.get(`${import.meta.env.VITE_API_URL}/Me`)
+        .then(({ data: userTokenData }) => {
+          return axios.get(`${import.meta.env.VITE_API_URL}/UserProfile/single/${userTokenData.userId}`)
+            .then(response => {
+              if (response.status === 204) {
+                return axios.post(`${import.meta.env.VITE_API_URL}/UserProfile/add`, {
+                  applicationUserId: userTokenData.userId,
+                }).then(() => {
+                  return axios.get(`${import.meta.env.VITE_API_URL}/UserProfile/single/${userTokenData.userId}`);
+                }).then(userDataResponse => {
+                  setUser({
+                    ...userDataResponse.data,
+                    ...userTokenData,
+                  });
+
+                  setLoading(false);
+                });
+              } else {
+                setUser({
+                  ...response.data,
+                  ...userTokenData,
+                });
+
+                setLoading(false);
+              }
+            });
+        })
+        .catch(error => {
+          console.error("Error fetching user data:", error);
+        })
+        .finally(() => {
+          setLoading(false);
+        });
+    };
+
+    fetchUserData();
   }, []);
 
   const login = async (email: string, password: string) => {
@@ -42,16 +78,22 @@ export const AuthProvider = ({ children }) => {
     const response = await axios.get(`${import.meta.env.VITE_API_URL}/UserProfile/single/${userTokenData.userId}`);
 
     if (response.status === 204) {
-      const res = await axios.post(`${import.meta.env.VITE_API_URL}/UserProfile/add`, {
+      await axios.post(`${import.meta.env.VITE_API_URL}/UserProfile/add`, {
         applicationUserId: userTokenData.userId,
       });
 
       const userDataResponse = await axios.get(`${import.meta.env.VITE_API_URL}/UserProfile/single/${userTokenData.userId}`);
       
-      setUser(userDataResponse.data)
+      setUser({
+        ...userDataResponse.data,
+        ...userTokenData
+      })
     }
 
-    setUser(response.data);
+    setUser({
+      ...response.data,
+      ...userTokenData
+    });
   };
 
   const logout = () => {
