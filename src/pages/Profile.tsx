@@ -67,15 +67,26 @@ const Profile = () => {
   
   const handleSave = async () => {
     setUserInfo(() => ({ ...formData }));
-    console.log(formData)
-    await axios.put(`${import.meta.env.VITE_API_URL}/UserProfile/update`, {
+
+    await axios.put(`${import.meta.env.VITE_API_URL}/api/UserProfile/update`, {
       id: user.id,
       applicationUserId: user.applicationUserId,
       weight: formData.weight,
       height: formData.height,
       dateOfBirth: formData.age,
-      activityLevel: formData.activityLevel,
-      fitnessGoal: formData.goal,
+      activityLevel: Number(formData.activityLevel),
+      fitnessGoal: Number(formData.goal),
+      gender: formData.gender,
+    })
+
+    await axios.put(`${import.meta.env.VITE_API_URL}/update-name?fullName=${formData.name}`, {
+      id: user.id,
+      applicationUserId: user.applicationUserId,
+      weight: formData.weight,
+      height: formData.height,
+      dateOfBirth: formData.age,
+      activityLevel: Number(formData.activityLevel),
+      fitnessGoal: Number(formData.goal),
       gender: formData.gender,
     })
 
@@ -288,7 +299,7 @@ const Profile = () => {
                   {editMode ? (
                     <select
                       name="gender"
-                      value={formData.gender}
+                      value={formData.gender || ''}
                       onChange={handleChange}
                       className="pl-10 w-full p-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
                     >
@@ -424,7 +435,7 @@ const Profile = () => {
                   {editMode ? (
                     <select
                       name="goal"
-                      value={formData.goal}
+                      value={formData.goal || ''}
                       onChange={handleChange}
                       className="pl-10 w-full p-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
                     >
@@ -459,7 +470,7 @@ const Profile = () => {
                   {editMode ? (
                     <select
                       name="activityLevel"
-                      value={formData.activityLevel}
+                      value={formData.activityLevel || ''}
                       onChange={handleChange}
                       className="pl-10 w-full p-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
                     >

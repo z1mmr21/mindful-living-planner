@@ -25,15 +25,15 @@ export const AuthProvider = ({ children }) => {
       
       axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
       
-      axios.get(`${import.meta.env.VITE_API_URL}/Me`)
+      axios.get(`${import.meta.env.VITE_API_URL}/api/Me`)
         .then(({ data: userTokenData }) => {
-          return axios.get(`${import.meta.env.VITE_API_URL}/UserProfile/single/${userTokenData.userId}`)
+          return axios.get(`${import.meta.env.VITE_API_URL}/api/UserProfile/single/${userTokenData.userId}`)
             .then(response => {
               if (response.status === 204) {
-                return axios.post(`${import.meta.env.VITE_API_URL}/UserProfile/add`, {
+                return axios.post(`${import.meta.env.VITE_API_URL}/api/UserProfile/add`, {
                   applicationUserId: userTokenData.userId,
                 }).then(() => {
-                  return axios.get(`${import.meta.env.VITE_API_URL}/UserProfile/single/${userTokenData.userId}`);
+                  return axios.get(`${import.meta.env.VITE_API_URL}/api/UserProfile/single/${userTokenData.userId}`);
                 }).then(userDataResponse => {
                   setUser({
                     ...userDataResponse.data,
@@ -64,7 +64,7 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const login = async (email: string, password: string) => {
-    const { data } = await axios.post(`${import.meta.env.VITE_API_URL}/Authentication/login`, { email, password });
+    const { data } = await axios.post(`${import.meta.env.VITE_API_URL}/api/Authentication/login`, { email, password });
 
     if (!data.flag) {
       return data.message;
@@ -73,16 +73,16 @@ export const AuthProvider = ({ children }) => {
     localStorage.setItem('token', data.token);
     axios.defaults.headers.common['Authorization'] = `Bearer ${data.token}`;
     
-    const { data: userTokenData } = await axios.get(`${import.meta.env.VITE_API_URL}/Me`);
+    const { data: userTokenData } = await axios.get(`${import.meta.env.VITE_API_URL}/api/Me`);
 
-    const response = await axios.get(`${import.meta.env.VITE_API_URL}/UserProfile/single/${userTokenData.userId}`);
+    const response = await axios.get(`${import.meta.env.VITE_API_URL}/api/UserProfile/single/${userTokenData.userId}`);
 
     if (response.status === 204) {
-      await axios.post(`${import.meta.env.VITE_API_URL}/UserProfile/add`, {
+      await axios.post(`${import.meta.env.VITE_API_URL}/api/UserProfile/add`, {
         applicationUserId: userTokenData.userId,
       });
 
-      const userDataResponse = await axios.get(`${import.meta.env.VITE_API_URL}/UserProfile/single/${userTokenData.userId}`);
+      const userDataResponse = await axios.get(`${import.meta.env.VITE_API_URL}/api/UserProfile/single/${userTokenData.userId}`);
       
       setUser({
         ...userDataResponse.data,
@@ -103,7 +103,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const register = async (email: string, password: string, fullName: string, confirmPassword: string) => {
-    const response = await axios.post(`${import.meta.env.VITE_API_URL}/Authentication/register`, { email, password, fullName, confirmPassword });
+    const response = await axios.post(`${import.meta.env.VITE_API_URL}/api/Authentication/register`, { email, password, fullName, confirmPassword });
 
     if (response.statusText === "OK") {
       login(email, password);
