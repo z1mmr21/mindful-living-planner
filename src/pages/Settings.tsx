@@ -1,16 +1,17 @@
 
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { 
   Settings as SettingsIcon, 
   Bell, 
   Shield, 
   Download, 
-  Trash2, 
   Moon, 
   Sun
 } from 'lucide-react';
+import { AuthContext } from '@/context/Auth/AuthProvider';
 
 const Settings = () => {
+  const { logout } = useContext(AuthContext)
   // Sample settings data
   const [settings, setSettings] = useState({
     notifications: {
@@ -299,10 +300,9 @@ const Settings = () => {
                   </svg>
                 </button>
                 
-                <button className="w-full flex items-center justify-between px-4 py-3 bg-red-50 hover:bg-red-100 rounded-lg transition-colors text-red-600">
+                <button className="w-full flex items-center justify-between px-4 py-3 bg-red-50 hover:bg-red-100 rounded-lg transition-colors text-red-600" onClick={logout}>
                   <div className="flex items-center">
-                    <Trash2 className="h-5 w-5 mr-2" />
-                    <span className="font-medium">Delete Account</span>
+                    <span className="font-medium">Logout</span>
                   </div>
                   <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7"></path>
