@@ -1,97 +1,69 @@
 
-import { useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { 
   Plus, 
-  Filter, 
   CheckCircle, 
   Calendar, 
   BarChart3,
   AlertCircle
 } from 'lucide-react';
 import { HabitCard } from '@/components/ui/habit-card';
+import axios from 'axios';
+import { AuthContext } from '@/context/Auth/AuthProvider';
 
-// Sample data
-const sampleHabits = [
-  {
-    id: 1,
-    name: "Morning Meditation",
-    description: "10 minutes of mindfulness",
-    streak: 5,
-    category: "Wellness",
-    frequency: "Daily",
-    status: "completed" as const
-  },
-  {
-    id: 2,
-    name: "8 Glasses of Water",
-    description: "Stay hydrated throughout the day",
-    streak: 2,
-    category: "Health",
-    frequency: "Daily",
-    status: "pending" as const
-  },
-  {
-    id: 3,
-    name: "Read for 30 Minutes",
-    description: "Continue current book",
-    streak: 10,
-    category: "Personal",
-    frequency: "Daily",
-    status: "pending" as const
-  },
-  {
-    id: 4,
-    name: "Exercise",
-    description: "30 minutes cardio or strength",
-    streak: 3,
-    category: "Fitness",
-    frequency: "3x Week",
-    status: "pending" as const
-  },
-  {
-    id: 5,
-    name: "Take Vitamins",
-    description: "Daily supplements",
-    streak: 15,
-    category: "Health",
-    frequency: "Daily",
-    status: "completed" as const
-  },
-  {
-    id: 6,
-    name: "Practice Guitar",
-    description: "15 minutes minimum",
-    streak: 0,
-    category: "Hobby",
-    frequency: "Daily",
-    status: "missed" as const
-  },
-  {
-    id: 7,
-    name: "Journaling",
-    description: "Write about your day",
-    streak: 7,
-    category: "Wellness",
-    frequency: "Daily",
-    status: "pending" as const
-  }
-];
+enum States {
+  'completed',
+  'pending',
+  'missed',
+}
 
 const Habits = () => {
-  const [habits, setHabits] = useState(sampleHabits);
+  const { user } = useContext(AuthContext);
+  const [habits, setHabits] = useState([]);
   const [filter, setFilter] = useState("all");
   
-  // Filter habits based on selected filter
-  const filteredHabits = habits.filter(habit => {
-    if (filter === "all") return true;
-    return habit.status === filter;
-  });
-  
-  const handleHabitStatusChange = (id: number, status: "completed" | "missed" | "pending") => {
+  const handleHabitStatusChange = (id: number, status: States) => {
+    axios.put(`${import.meta.env.VITE_API_URL}/api/Habit/update-status/${id}`, {
+      status
+    });
+
     setHabits(habits.map(habit => 
       habit.id === id ? { ...habit, status } : habit
     ));
   };
+
+  useEffect(() => {
+    const fetchDataByFilter = async () => {
+      try {
+        const result = await axios.get(`${import.meta.env.VITE_API_URL}/api/Habit/user/${user.userId}/status/${States[filter]}`);
+        
+        const data = result.data || []
+  
+        return data;
+      } catch {
+        return [];
+      }
+    };
+    
+    const fetchData = async () => {
+      try {
+        const result = await axios.get(`${import.meta.env.VITE_API_URL}/api/Habit/user/${user.userId}`);
+        
+        const data = result.data
+
+        return data;
+
+      } catch {
+        return [];
+      }
+    };
+
+    if (filter !== 'all') {
+      fetchDataByFilter().then(setHabits);
+    } else {
+      fetchData().then(setHabits);
+    }
+  }, [filter, setHabits, user])
 
   return (
     <div className="animate-slide-up">
@@ -194,18 +166,11 @@ const Habits = () => {
         >
           Missed
         </button>
-        
-        <div className="ml-auto">
-          <button className="flex items-center px-4 py-2 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors">
-            <Filter className="h-4 w-4 mr-2" />
-            More Filters
-          </button>
-        </div>
       </div>
 
       {/* Habits Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {filteredHabits.map(habit => (
+        {habits.map(habit => (
           <HabitCard
             key={habit.id}
             name={habit.name}
@@ -213,13 +178,13 @@ const Habits = () => {
             streak={habit.streak}
             category={habit.category}
             frequency={habit.frequency}
-            status={habit.status}
+            status={habit.executions[habit.executions.length - 1].status}
             onStatusChange={(status) => handleHabitStatusChange(habit.id, status)}
           />
         ))}
       </div>
       
-      {filteredHabits.length === 0 && (
+      {habits.length === 0 && (
         <div className="text-center py-12">
           <p className="text-gray-500">No habits match your filter. Try a different filter or add new habits.</p>
         </div>

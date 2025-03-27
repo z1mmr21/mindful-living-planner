@@ -9,9 +9,16 @@ interface HabitCardProps {
   streak?: number;
   category?: string;
   frequency?: string;
-  status?: "completed" | "missed" | "pending";
-  onStatusChange?: (status: "completed" | "missed" | "pending") => void;
+  status?: number;
+  onStatusChange?: (status: States) => void;
   className?: string;
+}
+
+
+enum States {
+  'completed',
+  'pending',
+  'missed',
 }
 
 export function HabitCard({
@@ -20,13 +27,13 @@ export function HabitCard({
   streak = 0,
   category = "General",
   frequency = "Daily",
-  status = "pending",
+  status = 1,
   onStatusChange,
   className,
 }: HabitCardProps) {
   const [currentStatus, setCurrentStatus] = useState(status);
   
-  const handleStatusChange = (newStatus: "completed" | "missed" | "pending") => {
+  const handleStatusChange = (newStatus: States) => {
     setCurrentStatus(newStatus);
     if (onStatusChange) {
       onStatusChange(newStatus);
@@ -36,9 +43,9 @@ export function HabitCard({
   return (
     <div className={cn(
       "glass rounded-xl p-5 transition-all card-hover border border-gray-100",
-      currentStatus === "completed" && "border-l-4 border-l-green-500",
-      currentStatus === "missed" && "border-l-4 border-l-red-500",
-      currentStatus === "pending" && "border-l-4 border-l-gray-300",
+      currentStatus === 0 && "border-l-4 border-l-green-500",
+      currentStatus === 1 && "border-l-4 border-l-gray-300",
+      currentStatus === 2 && "border-l-4 border-l-red-500",
       className
     )}>
       <div className="flex justify-between items-start mb-3">
@@ -62,30 +69,30 @@ export function HabitCard({
       <div className="flex items-center justify-between mt-4">
         <div className="flex items-center space-x-4">
           <button
-            onClick={() => handleStatusChange("completed")}
+            onClick={() => handleStatusChange(0)}
             className={cn(
               "transition-all p-1 rounded-full",
-              currentStatus === "completed" ? "text-green-500" : "text-gray-400 hover:text-green-500"
+              currentStatus === 0 ? "text-green-500" : "text-gray-400 hover:text-green-500"
             )}
           >
             <CheckCircle className="h-6 w-6" />
           </button>
           
           <button
-            onClick={() => handleStatusChange("missed")}
+            onClick={() => handleStatusChange(2)}
             className={cn(
               "transition-all p-1 rounded-full",
-              currentStatus === "missed" ? "text-red-500" : "text-gray-400 hover:text-red-500"
+              currentStatus === 2 ? "text-red-500" : "text-gray-400 hover:text-red-500"
             )}
           >
             <XCircle className="h-6 w-6" />
           </button>
           
           <button
-            onClick={() => handleStatusChange("pending")}
+            onClick={() => handleStatusChange(1)}
             className={cn(
               "transition-all p-1 rounded-full",
-              currentStatus === "pending" ? "text-gray-500" : "text-gray-400 hover:text-gray-500"
+              currentStatus === 1 ? "text-gray-500" : "text-gray-400 hover:text-gray-500"
             )}
           >
             <Circle className="h-6 w-6" />
