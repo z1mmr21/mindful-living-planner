@@ -11,12 +11,10 @@ import {
   CheckCircle, 
   Menu,
   X,
-  Moon,
-  Sun
+  LogIn
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { useTheme } from '@/context/Theme/ThemeProvider';
 
 interface MainLayoutProps {
   children: React.ReactNode;
@@ -29,19 +27,18 @@ interface NavItem {
 }
 
 const navigation: NavItem[] = [
-  { title: 'Головна', icon: Home, path: '/' },
-  { title: 'Звички', icon: CheckCircle, path: '/habits' },
-  { title: 'Планувальник', icon: CalendarDays, path: '/planner' },
-  { title: 'Харчування', icon: Utensils, path: '/nutrition' },
-  { title: 'Аналітика', icon: LineChart, path: '/analytics' },
-  { title: 'Профіль', icon: User, path: '/profile' },
-  { title: 'Налаштування', icon: Settings, path: '/settings' },
+  { title: 'Home', icon: Home, path: '/' },
+  { title: 'Habits', icon: CheckCircle, path: '/habits' },
+  { title: 'Planner', icon: CalendarDays, path: '/planner' },
+  { title: 'Nutrition', icon: Utensils, path: '/nutrition' },
+  { title: 'Analytics', icon: LineChart, path: '/analytics' },
+  { title: 'Profile', icon: User, path: '/profile' },
+  { title: 'Settings', icon: Settings, path: '/settings' },
 ];
 
 export function MainLayout({ children }: MainLayoutProps) {
   const location = useLocation();
   const navigate = useNavigate();
-  const { theme, setTheme } = useTheme();
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
 
@@ -68,10 +65,6 @@ export function MainLayout({ children }: MainLayoutProps) {
     navigate('/auth');
   };
 
-  const toggleTheme = () => {
-    setTheme(theme === 'dark' ? 'light' : 'dark');
-  };
-
   return (
     <div className="min-h-screen flex bg-background">
       {/* Mobile menu toggle */}
@@ -94,16 +87,8 @@ export function MainLayout({ children }: MainLayoutProps) {
         )}
       >
         <div className="h-full flex flex-col py-6">
-          <div className="px-6 mb-8 flex justify-between items-center">
-            <h2 className="text-2xl font-bold text-primary">Усвідомлене Життя</h2>
-            <Button 
-              variant="ghost" 
-              size="icon"
-              onClick={toggleTheme}
-              className="ml-2 rounded-full"
-            >
-              {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
-            </Button>
+          <div className="px-6 mb-8">
+            <h2 className="text-2xl font-bold text-primary">Mindful Living</h2>
           </div>
           
           <nav className="flex-1 px-3 space-y-1">

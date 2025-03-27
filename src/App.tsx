@@ -16,111 +16,108 @@ import NotFound from "./pages/NotFound";
 import Auth from "./pages/Auth";
 import { AuthProvider } from "./context/Auth/AuthProvider";
 import { PrivateRoute } from "./components/private-route/PrivateRoute";
-import { ThemeProvider } from "./context/Theme/ThemeProvider";
 
 const queryClient = new QueryClient();
 
 const App = () => (
   <AuthProvider>
-    <ThemeProvider>
-      <QueryClientProvider client={queryClient}>
-        <TooltipProvider>
-          <Toaster />
-          <Sonner />
-            <BrowserRouter>
-              <Routes>
-                <Route 
-                  path="/" 
-                  element={
-                    <PrivateRoute
-                      element={
-                        <MainLayout>
-                          <Index />
-                        </MainLayout>
-                      }
-                    />
-                  } 
-                />
-                <Route path="/auth" element={<Auth />} />
-                <Route 
-                  path="/habits" 
-                  element={
-                    <PrivateRoute
-                      element={
-                        <MainLayout>
-                          <Habits />
-                        </MainLayout>
-                      }
-                    />
-                  } 
-                />
-                <Route 
-                  path="/planner" 
-                  element={
-                    <PrivateRoute
-                      element={
-                        <MainLayout>
-                          <Planner />
-                        </MainLayout>
-                      }
-                    />
-                    
-                  } 
-                />
-                <Route 
-                  path="/nutrition" 
-                  element={
-                    <PrivateRoute
-                      element={
-                        <MainLayout>
-                          <Nutrition />
-                        </MainLayout>
-                      }
-                    />
-                  }
-                />
-                <Route
-                  path="/analytics" 
-                  element={
-                    <PrivateRoute
-                      element={
-                        <MainLayout>
-                          <Analytics />
-                        </MainLayout>
-                      }
-                    />
-                  } 
-                />
-                <Route 
-                  path="/profile" 
-                  element={
-                    <PrivateRoute
-                      element={
-                        <MainLayout>
-                          <Profile />
-                        </MainLayout>
-                      }
-                    />
-                  } 
-                />
-                <Route 
-                  path="/settings" 
-                  element={
-                    <PrivateRoute
-                      element={
-                        <MainLayout>
-                          <Settings />
-                        </MainLayout>
-                      }
-                    />
-                  } 
-                />
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-            </BrowserRouter>
-        </TooltipProvider>
-      </QueryClientProvider>
-    </ThemeProvider>
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+          <BrowserRouter>
+            <Routes>
+              <Route 
+                path="/" 
+                element={
+                  <PrivateRoute
+                    element={
+                      <MainLayout>
+                        <Index />
+                      </MainLayout>
+                    }
+                  />
+                } 
+              />
+              <Route path="/auth" element={<Auth />} />
+              <Route 
+                path="/habits" 
+                element={
+                  <PrivateRoute
+                    element={
+                      <MainLayout>
+                        <Habits />
+                      </MainLayout>
+                    }
+                  />
+                } 
+              />
+              <Route 
+                path="/planner" 
+                element={
+                  <PrivateRoute
+                    element={
+                      <MainLayout>
+                        <Planner />
+                      </MainLayout>
+                    }
+                  />
+                  
+                } 
+              />
+              <Route 
+                path="/nutrition" 
+                element={
+                  <PrivateRoute
+                    element={
+                      <MainLayout>
+                        <Nutrition />
+                      </MainLayout>
+                    }
+                  />
+                }
+              />
+              <Route
+                path="/analytics" 
+                element={
+                  <PrivateRoute
+                    element={
+                      <MainLayout>
+                        <Analytics />
+                      </MainLayout>
+                    }
+                  />
+                } 
+              />
+              <Route 
+                path="/profile" 
+                element={
+                  <PrivateRoute
+                    element={
+                      <MainLayout>
+                        <Profile />
+                      </MainLayout>
+                    }
+                  />
+                } 
+              />
+              <Route 
+                path="/settings" 
+                element={
+                  <PrivateRoute
+                    element={
+                      <MainLayout>
+                        <Settings />
+                      </MainLayout>
+                    }
+                  />
+                } 
+              />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </BrowserRouter>
+      </TooltipProvider>
+    </QueryClientProvider>
   </AuthProvider>
 );
 
