@@ -39,9 +39,7 @@ const Habits = () => {
   const [openNewHabitDialog, setOpenNewHabitDialog] = useState(false);
   
   const handleHabitStatusChange = (id: number, status: States) => {
-    axios.put(`${import.meta.env.VITE_API_URL}/api/Habit/update-status/${id}`, {
-      status
-    });
+    axios.put(`${import.meta.env.VITE_API_URL}/api/Habit/update-status/${id}?status=${status}`);
 
     setHabits(habits.map(habit => 
       habit.id === id ? { ...habit, status } : habit
@@ -58,11 +56,24 @@ const Habits = () => {
     },
   });
 
+  console.log(habits)
+
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
+    const {
+      name: title,
+      category,
+      description,
+      frequency
+    } = values;
+
+    console.log(values)
+
     try {
-      const response = await axios.post(`${import.meta.env.VITE_API_URL}/api/Habit/create`, {
-        ...values,
-        userId: user.userId
+      const response = await axios.post(`${import.meta.env.VITE_API_URL}/api/Habit/easy-add?userId=${user.userId}`, {
+        title,
+        category,
+        description,
+        frequencyType: Number(frequency),
       });
       
       if (response.data) {
@@ -73,7 +84,6 @@ const Habits = () => {
         setOpenNewHabitDialog(false);
         form.reset();
         
-        // Refresh habits list
         if (filter !== 'all') {
           fetchDataByFilter().then(setHabits);
         } else {
@@ -258,11 +268,11 @@ const Habits = () => {
         {habits.map(habit => (
           <HabitCard
             key={habit.id}
-            name={habit.name}
+            title={habit.title}
             description={habit.description}
             streak={habit.streak}
             category={habit.category}
-            frequency={habit.frequency}
+            frequencyType={habit.frequencyType}
             status={habit.executions[habit.executions.length - 1].status}
             onStatusChange={(status) => handleHabitStatusChange(habit.id, status)}
           />
@@ -332,7 +342,16 @@ const Habits = () => {
                   <FormItem>
                     <FormLabel>Frequency</FormLabel>
                     <FormControl>
-                      <Input placeholder="E.g., Daily, Weekly, Monthly" {...field} />
+                      <select
+                        {...field}
+                        className="pl-3 w-full p-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                      >
+                        <option value="0">Daily</option>
+                        <option value="1">Three Times a Week</option>
+                        <option value="2">Weekly</option>
+                        <option value="3">Monthly</option>
+                        <option value="4">Custom</option>
+                      </select>
                     </FormControl>
                     <FormMessage />
                   </FormItem>

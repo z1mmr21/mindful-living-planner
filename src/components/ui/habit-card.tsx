@@ -4,16 +4,23 @@ import { CheckCircle, XCircle, Circle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface HabitCardProps {
-  name: string;
+  title: string;
   description?: string;
   streak?: number;
   category?: string;
-  frequency?: string;
+  frequencyType?: number;
   status?: number;
   onStatusChange?: (status: States) => void;
   className?: string;
 }
 
+enum Frequency {
+  'Daily',
+  'Three times a week',
+  'Weekly',
+  'Monthly',
+  'Custom'
+}
 
 enum States {
   'completed',
@@ -22,17 +29,17 @@ enum States {
 }
 
 export function HabitCard({
-  name,
+  title,
   description,
   streak = 0,
   category = "General",
-  frequency = "Daily",
+  frequencyType = 0,
   status = 1,
   onStatusChange,
   className,
 }: HabitCardProps) {
   const [currentStatus, setCurrentStatus] = useState(status);
-  
+
   const handleStatusChange = (newStatus: States) => {
     setCurrentStatus(newStatus);
     if (onStatusChange) {
@@ -50,7 +57,7 @@ export function HabitCard({
     )}>
       <div className="flex justify-between items-start mb-3">
         <div>
-          <h3 className="font-semibold text-lg">{name}</h3>
+          <h3 className="font-semibold text-lg">{title}</h3>
           {description && (
             <p className="text-sm text-gray-500 mt-1">{description}</p>
           )}
@@ -61,7 +68,7 @@ export function HabitCard({
             {category}
           </span>
           <span className="text-xs font-medium px-2 py-1 rounded-full bg-gray-100 text-gray-700">
-            {frequency}
+            {Frequency[frequencyType]}
           </span>
         </div>
       </div>
