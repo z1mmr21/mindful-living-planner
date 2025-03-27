@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { 
   Utensils, 
   Plus, 
@@ -8,90 +8,67 @@ import {
   ArrowRight,
   Pizza,
   Coffee,
-  Beef
+  Beef,
+  Loader2,
+  X,
+  Info
 } from 'lucide-react';
 import { ProgressCard } from '@/components/ui/progress-card';
-import { FoodItem } from '@/components/ui/food-item';
-
-// Sample food database
-const sampleFoods = [
-  {
-    id: 1,
-    name: "Куряча грудка на грилі",
-    calories: 165,
-    protein: 31,
-    carbs: 0,
-    fat: 3.6,
-    serving: "100г",
-    category: "protein"
-  },
-  {
-    id: 2,
-    name: "Коричневий рис",
-    calories: 112,
-    protein: 2.6,
-    carbs: 24,
-    fat: 0.9,
-    serving: "100г",
-    category: "carbs"
-  },
-  {
-    id: 3,
-    name: "Авокадо",
-    calories: 160,
-    protein: 2,
-    carbs: 8.5,
-    fat: 14.7,
-    serving: "100г",
-    category: "fat"
-  },
-  {
-    id: 4,
-    name: "Грецький йогурт",
-    calories: 59,
-    protein: 10,
-    carbs: 3.6,
-    fat: 0.4,
-    serving: "100г",
-    category: "protein"
-  },
-  {
-    id: 5,
-    name: "Банан",
-    calories: 89,
-    protein: 1.1,
-    carbs: 22.8,
-    fat: 0.3,
-    serving: "100г",
-    category: "carbs"
-  },
-  {
-    id: 6,
-    name: "Мигдаль",
-    calories: 576,
-    protein: 21.2,
-    carbs: 21.7,
-    fat: 49.4,
-    serving: "100г",
-    category: "fat"
-  }
-];
+import { FoodItem as FoodItemComponent } from '@/components/ui/food-item';
+import { searchFoods } from '@/services/edamamService';
+import { FoodItem, DailyLogItem, NutritionTotals } from '@/types/edamam';
+import { Button } from '@/components/ui/button';
+import { toast } from 'sonner';
+import { Input } from '@/components/ui/input';
+import debounce from 'lodash/debounce';
 
 const Nutrition = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [activeTab, setActiveTab] = useState("all");
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const [dailyLog, setDailyLog] = useState<any[]>([]);
+  const [dailyLog, setDailyLog] = useState<DailyLogItem[]>([]);
+  const [foods, setFoods] = useState<FoodItem[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [searchPerformed, setSearchPerformed] = useState(false);
   
-  // Filter foods based on search and category
-  const filteredFoods = sampleFoods.filter(food => {
-    const matchesSearch = food.name.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory = activeTab === "all" || food.category === activeTab;
-    return matchesSearch && matchesCategory;
+  // Дебаунс пошуку
+  const debouncedSearch = debounce(async (query: string) => {
+    if (query.trim() === '') {
+      setFoods([]);
+      setSearchPerformed(false);
+      return;
+    }
+    
+    setIsLoading(true);
+    try {
+      const results = await searchFoods(query);
+      setFoods(results);
+      setSearchPerformed(true);
+    } catch (error) {
+      console.error('Error searching foods:', error);
+      toast.error('Помилка при пошуку продуктів', {
+        description: 'Спробуйте пізніше або змініть запит'
+      });
+      setFoods([]);
+    } finally {
+      setIsLoading(false);
+    }
+  }, 500);
+  
+  // Викликаємо пошук при зміні searchTerm
+  useEffect(() => {
+    debouncedSearch(searchTerm);
+    
+    // Очищення дебаунса при розмонтуванні
+    return () => debouncedSearch.cancel();
+  }, [searchTerm]);
+  
+  // Фільтруємо продукти за категорією
+  const filteredFoods = foods.filter(food => {
+    return activeTab === "all" || food.category === activeTab;
   });
   
-  // Calculate nutrition totals
-  const calculateTotals = () => {
+  // Розраховуємо загальні нутрієнти
+  const calculateTotals = (): NutritionTotals => {
     return dailyLog.reduce((totals, item) => {
       totals.calories += item.food.calories * item.amount;
       totals.protein += item.food.protein * item.amount;
@@ -103,12 +80,29 @@ const Nutrition = () => {
   
   const totals = calculateTotals();
   
-  // Handle adding food to daily log
-  const handleAddFood = (foodId: number, amount: number) => {
-    const foodToAdd = sampleFoods.find(food => food.id === foodId);
+  // Додаємо продукт до щоденного журналу
+  const handleAddFood = (foodId: string, amount: number) => {
+    const foodToAdd = foods.find(food => food.id === foodId);
     if (foodToAdd) {
       setDailyLog([...dailyLog, { food: foodToAdd, amount }]);
+      toast.success('Продукт додано', {
+        description: `${foodToAdd.name} додано до журналу`
+      });
     }
+  };
+
+  // Очистити журнал
+  const clearLog = () => {
+    setDailyLog([]);
+    toast.info('Журнал харчування очищено');
+  };
+
+  // Видалити один запис з журналу
+  const removeLogItem = (index: number) => {
+    const newLog = [...dailyLog];
+    newLog.splice(index, 1);
+    setDailyLog(newLog);
+    toast.info('Запис видалено з журналу');
   };
 
   return (
@@ -169,6 +163,7 @@ const Nutrition = () => {
         <div className="lg:col-span-2">
           <div className="mb-4">
             <h2 className="text-xl font-bold">База даних продуктів</h2>
+            <p className="text-sm text-gray-500">Пошук відбувається через API Edamam</p>
           </div>
           
           <div className="glass rounded-xl p-5">
@@ -177,11 +172,23 @@ const Nutrition = () => {
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
               <input
                 type="text"
-                placeholder="Пошук продуктів..."
+                placeholder="Введіть назву продукту англійською..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
               />
+              {searchTerm && (
+                <button 
+                  onClick={() => {
+                    setSearchTerm("");
+                    setFoods([]);
+                    setSearchPerformed(false);
+                  }}
+                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
             </div>
             
             {/* Category Tabs */}
@@ -218,39 +225,52 @@ const Nutrition = () => {
               >
                 Жири
               </button>
-              <button 
-                className="px-4 py-2 rounded-full text-sm whitespace-nowrap bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors"
-              >
-                Вибрані
-              </button>
-              <button 
-                className="px-4 py-2 rounded-full text-sm whitespace-nowrap bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors"
-              >
-                Нещодавні
-              </button>
             </div>
             
-            {/* Food Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {filteredFoods.map(food => (
-                <FoodItem
-                  key={food.id}
-                  name={food.name}
-                  calories={food.calories}
-                  protein={food.protein}
-                  carbs={food.carbs}
-                  fat={food.fat}
-                  serving={food.serving}
-                  onAdd={(amount) => handleAddFood(food.id, amount)}
-                />
-              ))}
-              
-              {filteredFoods.length === 0 && (
-                <div className="col-span-2 text-center py-8">
-                  <p className="text-gray-500">Не знайдено продуктів, що відповідають вашим критеріям пошуку.</p>
-                </div>
-              )}
-            </div>
+            {/* Loading indicator or food grid */}
+            {isLoading ? (
+              <div className="flex flex-col items-center justify-center py-10">
+                <Loader2 className="h-10 w-10 text-primary animate-spin mb-4" />
+                <p className="text-gray-500">Шукаємо продукти...</p>
+              </div>
+            ) : (
+              <>
+                {/* Food Grid */}
+                {filteredFoods.length > 0 ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {filteredFoods.map(food => (
+                      <FoodItemComponent
+                        key={food.id}
+                        name={food.name}
+                        calories={food.calories}
+                        protein={food.protein}
+                        carbs={food.carbs}
+                        fat={food.fat}
+                        serving={food.serving}
+                        image={food.image}
+                        onAdd={(amount) => handleAddFood(food.id, amount)}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-8">
+                    {searchPerformed ? (
+                      <>
+                        <Info className="mx-auto h-12 w-12 text-gray-300 mb-3" />
+                        <p className="text-gray-500">Не знайдено продуктів, що відповідають вашим критеріям пошуку.</p>
+                        <p className="text-sm text-gray-400 mt-1">Спробуйте змінити запит або категорію.</p>
+                      </>
+                    ) : (
+                      <>
+                        <Search className="mx-auto h-12 w-12 text-gray-300 mb-3" />
+                        <p className="text-gray-500">Введіть назву продукту англійською для пошуку.</p>
+                        <p className="text-sm text-gray-400 mt-1">Наприклад: "apple", "chicken", "rice"</p>
+                      </>
+                    )}
+                  </div>
+                )}
+              </>
+            )}
           </div>
         </div>
         
@@ -263,7 +283,12 @@ const Nutrition = () => {
           <div className="glass rounded-xl p-5">
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-medium">Прийоми їжі</h3>
-              <button className="text-sm text-primary hover:underline">Очистити все</button>
+              <button 
+                className="text-sm text-primary hover:underline"
+                onClick={clearLog}
+              >
+                Очистити все
+              </button>
             </div>
             
             {dailyLog.length > 0 ? (
@@ -275,13 +300,21 @@ const Nutrition = () => {
                         <h4 className="font-medium">{item.food.name}</h4>
                         <p className="text-sm text-gray-500">{item.amount} × {item.food.serving}</p>
                       </div>
-                      <div className="text-right">
-                        <p className="font-medium">{Math.round(item.food.calories * item.amount)} ккал</p>
-                        <p className="text-xs text-gray-500">
-                          Б: {Math.round(item.food.protein * item.amount)}г &middot; 
-                          В: {Math.round(item.food.carbs * item.amount)}г &middot; 
-                          Ж: {Math.round(item.food.fat * item.amount)}г
-                        </p>
+                      <div className="flex items-start">
+                        <div className="text-right mr-2">
+                          <p className="font-medium">{Math.round(item.food.calories * item.amount)} ккал</p>
+                          <p className="text-xs text-gray-500">
+                            Б: {Math.round(item.food.protein * item.amount)}г &middot; 
+                            В: {Math.round(item.food.carbs * item.amount)}г &middot; 
+                            Ж: {Math.round(item.food.fat * item.amount)}г
+                          </p>
+                        </div>
+                        <button 
+                          onClick={() => removeLogItem(index)}
+                          className="text-gray-400 hover:text-red-500 transition-colors"
+                        >
+                          <X size={16} />
+                        </button>
                       </div>
                     </div>
                   </div>
