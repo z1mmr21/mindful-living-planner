@@ -1,4 +1,3 @@
-
 import { useContext, useEffect, useState } from 'react';
 import { 
   Plus, 
@@ -10,6 +9,14 @@ import {
 import { HabitCard } from '@/components/ui/habit-card';
 import axios from 'axios';
 import { AuthContext } from '@/context/Auth/AuthProvider';
+import { useToast } from '@/hooks/use-toast';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Form, FormField, FormItem, FormLabel, FormControl, FormDescription, FormMessage } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { z } from 'zod';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 
 enum States {
   'completed',
@@ -17,10 +24,19 @@ enum States {
   'missed',
 }
 
+const formSchema = z.object({
+  name: z.string().min(1, "Habit name is required"),
+  description: z.string().optional(),
+  category: z.string().optional(),
+  frequency: z.string().optional(),
+});
+
 const Habits = () => {
   const { user } = useContext(AuthContext);
+  const { toast } = useToast();
   const [habits, setHabits] = useState([]);
   const [filter, setFilter] = useState("all");
+  const [openNewHabitDialog, setOpenNewHabitDialog] = useState(false);
   
   const handleHabitStatusChange = (id: number, status: States) => {
     axios.put(`${import.meta.env.VITE_API_URL}/api/Habit/update-status/${id}`, {
@@ -30,6 +46,47 @@ const Habits = () => {
     setHabits(habits.map(habit => 
       habit.id === id ? { ...habit, status } : habit
     ));
+  };
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      name: "",
+      description: "",
+      category: "General",
+      frequency: "Daily",
+    },
+  });
+
+  const onSubmit = async (values: z.infer<typeof formSchema>) => {
+    try {
+      const response = await axios.post(`${import.meta.env.VITE_API_URL}/api/Habit/create`, {
+        ...values,
+        userId: user.userId
+      });
+      
+      if (response.data) {
+        toast({
+          title: "Success!",
+          description: "New habit created successfully.",
+        });
+        setOpenNewHabitDialog(false);
+        form.reset();
+        
+        // Refresh habits list
+        if (filter !== 'all') {
+          fetchDataByFilter().then(setHabits);
+        } else {
+          fetchData().then(setHabits);
+        }
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to create new habit. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
   useEffect(() => {
@@ -63,7 +120,32 @@ const Habits = () => {
     } else {
       fetchData().then(setHabits);
     }
-  }, [filter, setHabits, user])
+  }, [filter, setHabits, user]);
+
+  const fetchDataByFilter = async () => {
+    try {
+      const result = await axios.get(`${import.meta.env.VITE_API_URL}/api/Habit/user/${user.userId}/status/${States[filter]}`);
+      
+      const data = result.data || []
+
+      return data;
+    } catch {
+      return [];
+    }
+  };
+  
+  const fetchData = async () => {
+    try {
+      const result = await axios.get(`${import.meta.env.VITE_API_URL}/api/Habit/user/${user.userId}`);
+      
+      const data = result.data
+
+      return data;
+
+    } catch {
+      return [];
+    }
+  };
 
   return (
     <div className="animate-slide-up">
@@ -74,7 +156,10 @@ const Habits = () => {
         </div>
         
         <div className="mt-4 sm:mt-0">
-          <button className="bg-primary text-white px-4 py-2 rounded-lg flex items-center hover:bg-primary/90 transition-colors">
+          <button 
+            onClick={() => setOpenNewHabitDialog(true)}
+            className="bg-primary text-white px-4 py-2 rounded-lg flex items-center hover:bg-primary/90 transition-colors"
+          >
             <Plus className="mr-2 h-4 w-4" />
             <span>New Habit</span>
           </button>
@@ -189,6 +274,80 @@ const Habits = () => {
           <p className="text-gray-500">No habits match your filter. Try a different filter or add new habits.</p>
         </div>
       )}
+
+      {/* New Habit Dialog */}
+      <Dialog open={openNewHabitDialog} onOpenChange={setOpenNewHabitDialog}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Create New Habit</DialogTitle>
+          </DialogHeader>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Habit Name</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Enter habit name" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="description"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Description (Optional)</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Enter description" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="category"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Category</FormLabel>
+                    <FormControl>
+                      <Input placeholder="E.g., Health, Finance, Personal" {...field} />
+                    </FormControl>
+                    <FormDescription>
+                      Group similar habits together.
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="frequency"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Frequency</FormLabel>
+                    <FormControl>
+                      <Input placeholder="E.g., Daily, Weekly, Monthly" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <DialogFooter>
+                <Button type="button" variant="outline" onClick={() => setOpenNewHabitDialog(false)}>
+                  Cancel
+                </Button>
+                <Button type="submit">Create Habit</Button>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
