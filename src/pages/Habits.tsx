@@ -1,3 +1,4 @@
+
 import { useContext, useEffect, useState } from 'react';
 import { 
   Plus, 
@@ -25,7 +26,7 @@ enum States {
 }
 
 const formSchema = z.object({
-  name: z.string().min(1, "Habit name is required"),
+  name: z.string().min(1, "Назва звички є обов'язковою"),
   description: z.string().optional(),
   category: z.string().optional(),
   frequency: z.string().optional(),
@@ -51,7 +52,7 @@ const Habits = () => {
     defaultValues: {
       name: "",
       description: "",
-      category: "General",
+      category: "Загальне",
       frequency: "0",
     },
   });
@@ -74,8 +75,8 @@ const Habits = () => {
       
       if (response.data) {
         toast({
-          title: "Success!",
-          description: "New habit created successfully.",
+          title: "Успіх!",
+          description: "Нову звичку успішно створено.",
         });
         setOpenNewHabitDialog(false);
         form.reset();
@@ -88,8 +89,8 @@ const Habits = () => {
       }
     } catch (error) {
       toast({
-        title: "Error",
-        description: "Failed to create new habit. Please try again.",
+        title: "Помилка",
+        description: "Не вдалося створити нову звичку. Спробуйте ще раз.",
         variant: "destructive",
       });
     }
@@ -159,8 +160,8 @@ const Habits = () => {
     <div className="animate-slide-up">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8">
         <div>
-          <h1 className="text-3xl font-bold">Habit Tracker</h1>
-          <p className="text-gray-600 mt-1">Track and build your daily habits</p>
+          <h1 className="text-3xl font-bold">Відстеження звичок</h1>
+          <p className="text-gray-600 mt-1">Відстежуйте та формуйте ваші щоденні звички</p>
         </div>
         
         <div className="mt-4 sm:mt-0">
@@ -169,7 +170,7 @@ const Habits = () => {
             className="bg-primary text-white px-4 py-2 rounded-lg flex items-center hover:bg-primary/90 transition-colors"
           >
             <Plus className="mr-2 h-4 w-4" />
-            <span>New Habit</span>
+            <span>Нова звичка</span>
           </button>
         </div>
       </div>
@@ -182,44 +183,20 @@ const Habits = () => {
               <CheckCircle className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-sm text-gray-500">Completed Today</p>
+              <p className="text-sm text-gray-500">Виконано сьогодні</p>
               <h2 className="text-2xl font-bold">{habits.filter(habit => habit.executions[habit.executions.length - 1].status === 0).length}/{habits.length}</h2>
             </div>
           </div>
         </div>
         
-        {/* <div className="glass rounded-xl p-5">
-          <div className="flex items-center">
-            <div className="p-3 rounded-lg bg-habits-100 text-habits-600 mr-4">
-              <Calendar className="h-6 w-6" />
-            </div>
-            <div>
-              <p className="text-sm text-gray-500">Current Streaks</p>
-              <h2 className="text-2xl font-bold">3 Habits</h2>
-            </div>
-          </div>
-        </div> */}
-{/*         
-        <div className="glass rounded-xl p-5">
-          <div className="flex items-center">
-            <div className="p-3 rounded-lg bg-planner-100 text-planner-600 mr-4">
-              <BarChart3 className="h-6 w-6" />
-            </div>
-            <div>
-              <p className="text-sm text-gray-500">Weekly Progress</p>
-              <h2 className="text-2xl font-bold">68%</h2>
-            </div>
-          </div>
-        </div>
-         */}
         <div className="glass rounded-xl p-5">
           <div className="flex items-center">
             <div className="p-3 rounded-lg bg-red-100 text-red-600 mr-4">
               <AlertCircle className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-sm text-gray-500">Needs Attention</p>
-              <h2 className="text-2xl font-bold">{habits.filter(habit => habit.executions[habit.executions.length - 1].status === 2).length} habits</h2>
+              <p className="text-sm text-gray-500">Потребують уваги</p>
+              <h2 className="text-2xl font-bold">{habits.filter(habit => habit.executions[habit.executions.length - 1].status === 2).length} звичок</h2>
             </div>
           </div>
         </div>
@@ -233,7 +210,7 @@ const Habits = () => {
             filter === "all" ? "bg-primary text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"
           } transition-colors`}
         >
-          All Habits
+          Усі звички
         </button>
         <button 
           onClick={() => setFilter("completed")}
@@ -241,7 +218,7 @@ const Habits = () => {
             filter === "completed" ? "bg-green-500 text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"
           } transition-colors`}
         >
-          Completed
+          Виконані
         </button>
         <button 
           onClick={() => setFilter("pending")}
@@ -249,7 +226,7 @@ const Habits = () => {
             filter === "pending" ? "bg-yellow-500 text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"
           } transition-colors`}
         >
-          Pending
+          Очікують
         </button>
         <button 
           onClick={() => setFilter("missed")}
@@ -257,7 +234,7 @@ const Habits = () => {
             filter === "missed" ? "bg-red-500 text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"
           } transition-colors`}
         >
-          Missed
+          Пропущені
         </button>
       </div>
 
@@ -279,7 +256,7 @@ const Habits = () => {
       
       {habits.length === 0 && (
         <div className="text-center py-12">
-          <p className="text-gray-500">No habits match your filter. Try a different filter or add new habits.</p>
+          <p className="text-gray-500">Немає звичок, що відповідають вашому фільтру. Спробуйте інший фільтр або додайте нові звички.</p>
         </div>
       )}
 
@@ -287,7 +264,7 @@ const Habits = () => {
       <Dialog open={openNewHabitDialog} onOpenChange={setOpenNewHabitDialog}>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
-            <DialogTitle>Create New Habit</DialogTitle>
+            <DialogTitle>Створити нову звичку</DialogTitle>
           </DialogHeader>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -296,9 +273,9 @@ const Habits = () => {
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Habit Name</FormLabel>
+                    <FormLabel>Назва звички</FormLabel>
                     <FormControl>
-                      <Input placeholder="Enter habit name" {...field} />
+                      <Input placeholder="Введіть назву звички" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -309,9 +286,9 @@ const Habits = () => {
                 name="description"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Description (Optional)</FormLabel>
+                    <FormLabel>Опис (необов'язково)</FormLabel>
                     <FormControl>
-                      <Input placeholder="Enter description" {...field} />
+                      <Input placeholder="Введіть опис" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -322,12 +299,12 @@ const Habits = () => {
                 name="category"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Category</FormLabel>
+                    <FormLabel>Категорія</FormLabel>
                     <FormControl>
-                      <Input placeholder="E.g., Health, Finance, Personal" {...field} />
+                      <Input placeholder="Напр., Здоров'я, Фінанси, Особисте" {...field} />
                     </FormControl>
                     <FormDescription>
-                      Group similar habits together.
+                      Групуйте схожі звички разом.
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -338,18 +315,18 @@ const Habits = () => {
                 name="frequency"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Frequency</FormLabel>
+                    <FormLabel>Частота</FormLabel>
                     <FormControl>
                       <select
                         {...field}
                         className="pl-3 w-full p-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
                         defaultValue={'0'}
                       >
-                        <option value="0">Daily</option>
-                        <option value="1">Three Times a Week</option>
-                        <option value="2">Weekly</option>
-                        <option value="3">Monthly</option>
-                        <option value="4">Custom</option>
+                        <option value="0">Щодня</option>
+                        <option value="1">Тричі на тиждень</option>
+                        <option value="2">Щотижня</option>
+                        <option value="3">Щомісяця</option>
+                        <option value="4">Власна</option>
                       </select>
                     </FormControl>
                     <FormMessage />
@@ -358,9 +335,9 @@ const Habits = () => {
               />
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => setOpenNewHabitDialog(false)}>
-                  Cancel
+                  Скасувати
                 </Button>
-                <Button type="submit">Create Habit</Button>
+                <Button type="submit">Створити звичку</Button>
               </DialogFooter>
             </form>
           </Form>

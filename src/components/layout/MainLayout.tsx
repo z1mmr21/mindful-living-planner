@@ -27,13 +27,13 @@ interface NavItem {
 }
 
 const navigation: NavItem[] = [
-  { title: 'Home', icon: Home, path: '/' },
-  { title: 'Habits', icon: CheckCircle, path: '/habits' },
-  { title: 'Planner', icon: CalendarDays, path: '/planner' },
-  { title: 'Nutrition', icon: Utensils, path: '/nutrition' },
-  { title: 'Analytics', icon: LineChart, path: '/analytics' },
-  { title: 'Profile', icon: User, path: '/profile' },
-  { title: 'Settings', icon: Settings, path: '/settings' },
+  { title: 'Головна', icon: Home, path: '/' },
+  { title: 'Звички', icon: CheckCircle, path: '/habits' },
+  { title: 'Планувальник', icon: CalendarDays, path: '/planner' },
+  { title: 'Харчування', icon: Utensils, path: '/nutrition' },
+  { title: 'Аналітика', icon: LineChart, path: '/analytics' },
+  { title: 'Профіль', icon: User, path: '/profile' },
+  { title: 'Налаштування', icon: Settings, path: '/settings' },
 ];
 
 export function MainLayout({ children }: MainLayoutProps) {
@@ -72,7 +72,7 @@ export function MainLayout({ children }: MainLayoutProps) {
         <button
           onClick={() => setIsSidebarOpen(!isSidebarOpen)}
           className="p-2 rounded-full glass hover:bg-gray-100 transition-all"
-          aria-label="Toggle menu"
+          aria-label="Перемикач меню"
         >
           {isSidebarOpen ? <X size={20} /> : <Menu size={20} />}
         </button>

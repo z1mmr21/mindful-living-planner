@@ -12,45 +12,45 @@ import {
 import { CalendarEvent } from '@/components/ui/calendar-event';
 
 // Sample data
-const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const days = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
 const monthDays = Array.from({ length: 35 }, (_, i) => i + 1 > 31 ? i + 1 - 31 : i + 1);
 
 const currentDay = new Date().getDate();
-const currentMonth = new Date().toLocaleString('default', { month: 'long' });
+const currentMonth = new Date().toLocaleString('uk-UA', { month: 'long' });
 const currentYear = new Date().getFullYear();
 
 // Sample events
 const sampleEvents = [
   {
     id: 1,
-    title: "Team Meeting",
-    time: "9:00 AM - 10:00 AM",
+    title: "Командна зустріч",
+    time: "9:00 - 10:00",
     category: "work" as const,
-    description: "Weekly alignment",
+    description: "Щотижневе узгодження",
     isCompleted: false
   },
   {
     id: 2,
-    title: "Gym Workout",
-    time: "12:30 PM - 1:30 PM",
+    title: "Тренування в залі",
+    time: "12:30 - 13:30",
     category: "fitness" as const,
-    description: "Cardio day",
+    description: "День кардіо",
     isCompleted: false
   },
   {
     id: 3,
-    title: "Doctor Appointment",
-    time: "3:00 PM - 4:00 PM",
+    title: "Прийом у лікаря",
+    time: "15:00 - 16:00",
     category: "health" as const,
-    description: "Annual checkup",
+    description: "Щорічний огляд",
     isCompleted: false
   },
   {
     id: 4,
-    title: "Family Dinner",
-    time: "7:00 PM - 8:30 PM",
+    title: "Сімейна вечеря",
+    time: "19:00 - 20:30",
     category: "personal" as const,
-    description: "At home",
+    description: "Вдома",
     isCompleted: false
   }
 ];
@@ -69,14 +69,14 @@ const Planner = () => {
     <div className="animate-slide-up max-w-7xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6">
         <div>
-          <h1 className="text-3xl font-bold">Daily Planner</h1>
-          <p className="text-gray-600 mt-1">Schedule and organize your day</p>
+          <h1 className="text-3xl font-bold">Щоденний планувальник</h1>
+          <p className="text-gray-600 mt-1">Плануйте та організовуйте свій день</p>
         </div>
         
         <div className="mt-4 sm:mt-0">
           <button className="bg-primary text-white px-4 py-2 rounded-lg flex items-center hover:bg-primary/90 transition-colors">
             <Plus className="mr-2 h-4 w-4" />
-            <span>New Event</span>
+            <span>Нова подія</span>
           </button>
         </div>
       </div>
@@ -139,31 +139,31 @@ const Planner = () => {
 
           {/* Quick Add Widget */}
           <div className="glass rounded-xl p-4 shadow-sm">
-            <h3 className="font-medium mb-3 text-gray-700">Quick Add</h3>
+            <h3 className="font-medium mb-3 text-gray-700">Швидке додавання</h3>
             
             <div className="space-y-2">
               <div className="flex items-center space-x-2 p-2 hover:bg-gray-50 rounded-md transition-colors">
                 <div className="w-3 h-3 rounded-full bg-blue-500"></div>
                 <button className="text-sm text-gray-700 hover:text-primary">
-                  + Work Event
+                  + Робоча подія
                 </button>
               </div>
               <div className="flex items-center space-x-2 p-2 hover:bg-gray-50 rounded-md transition-colors">
                 <div className="w-3 h-3 rounded-full bg-green-500"></div>
                 <button className="text-sm text-gray-700 hover:text-primary">
-                  + Fitness Event
+                  + Подія фітнесу
                 </button>
               </div>
               <div className="flex items-center space-x-2 p-2 hover:bg-gray-50 rounded-md transition-colors">
                 <div className="w-3 h-3 rounded-full bg-red-500"></div>
                 <button className="text-sm text-gray-700 hover:text-primary">
-                  + Health Event
+                  + Подія здоров'я
                 </button>
               </div>
               <div className="flex items-center space-x-2 p-2 hover:bg-gray-50 rounded-md transition-colors">
                 <div className="w-3 h-3 rounded-full bg-purple-500"></div>
                 <button className="text-sm text-gray-700 hover:text-primary">
-                  + Personal Event
+                  + Особиста подія
                 </button>
               </div>
             </div>
@@ -171,35 +171,35 @@ const Planner = () => {
         
           {/* Upcoming Events */}
           <div className="glass rounded-xl p-4 shadow-sm">
-            <h3 className="font-medium text-gray-700 mb-3">Upcoming</h3>
+            <h3 className="font-medium text-gray-700 mb-3">Майбутні події</h3>
             <div className="space-y-3">
               <div>
-                <h4 className="text-xs uppercase text-gray-500 font-medium mb-2">Tomorrow</h4>
+                <h4 className="text-xs uppercase text-gray-500 font-medium mb-2">Завтра</h4>
                 <CalendarEvent 
-                  title="Design Meeting" 
-                  time="10:00 AM" 
+                  title="Зустріч з дизайну" 
+                  time="10:00" 
                   category="work" 
                   isCompleted={false}
                 />
                 <CalendarEvent 
-                  title="Yoga Class" 
-                  time="6:00 PM" 
+                  title="Заняття йогою" 
+                  time="18:00" 
                   category="fitness" 
                   isCompleted={false}
                 />
               </div>
               
               <div>
-                <h4 className="text-xs uppercase text-gray-500 font-medium mb-2">Next Week</h4>
+                <h4 className="text-xs uppercase text-gray-500 font-medium mb-2">Наступного тижня</h4>
                 <CalendarEvent 
-                  title="Dentist" 
-                  time="Mon 2:00 PM" 
+                  title="Стоматолог" 
+                  time="Пн 14:00" 
                   category="health" 
                   isCompleted={false}
                 />
                 <CalendarEvent 
-                  title="Team Building" 
-                  time="Wed 3:00 PM" 
+                  title="Тімбілдінг" 
+                  time="Ср 15:00" 
                   category="work" 
                   isCompleted={false}
                 />
@@ -214,19 +214,19 @@ const Planner = () => {
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-xl font-bold flex items-center">
                 <Clock className="h-5 w-5 mr-2 text-planner-600" />
-                Today's Schedule
+                Розклад на сьогодні
               </h2>
               
               <div className="flex items-center space-x-2">
                 <div className="bg-gray-100 p-0.5 rounded-md flex">
                   <button className="px-3 py-1 text-sm bg-white shadow-sm rounded-md">
-                    Day
+                    День
                   </button>
                   <button className="px-3 py-1 text-sm text-gray-600 hover:text-gray-800">
-                    Week
+                    Тиждень
                   </button>
                   <button className="px-3 py-1 text-sm text-gray-600 hover:text-gray-800">
-                    Month
+                    Місяць
                   </button>
                 </div>
               </div>
@@ -258,10 +258,10 @@ const Planner = () => {
               {events.length === 0 && (
                 <div className="text-center py-12">
                   <Calendar className="h-12 w-12 mx-auto text-gray-300 mb-3" />
-                  <p className="text-gray-500 mb-3">No events scheduled for today.</p>
+                  <p className="text-gray-500 mb-3">На сьогодні немає запланованих подій.</p>
                   <button className="inline-flex items-center px-4 py-2 bg-primary text-white rounded-lg">
                     <Plus className="mr-2 h-4 w-4" />
-                    Add Event
+                    Додати подію
                   </button>
                 </div>
               )}
@@ -269,7 +269,7 @@ const Planner = () => {
             
             {/* Time Slots */}
             <div className="mt-8 space-y-0">
-              <h3 className="font-medium mb-4 text-gray-700">Time Blocks</h3>
+              <h3 className="font-medium mb-4 text-gray-700">Часові блоки</h3>
               
               {Array.from({ length: 8 }, (_, i) => i + 9).map(hour => {
                 // Check if there is an event at this hour

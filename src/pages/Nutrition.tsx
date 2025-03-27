@@ -17,62 +17,62 @@ import { FoodItem } from '@/components/ui/food-item';
 const sampleFoods = [
   {
     id: 1,
-    name: "Grilled Chicken Breast",
+    name: "Куряча грудка на грилі",
     calories: 165,
     protein: 31,
     carbs: 0,
     fat: 3.6,
-    serving: "100g",
+    serving: "100г",
     category: "protein"
   },
   {
     id: 2,
-    name: "Brown Rice",
+    name: "Коричневий рис",
     calories: 112,
     protein: 2.6,
     carbs: 24,
     fat: 0.9,
-    serving: "100g",
+    serving: "100г",
     category: "carbs"
   },
   {
     id: 3,
-    name: "Avocado",
+    name: "Авокадо",
     calories: 160,
     protein: 2,
     carbs: 8.5,
     fat: 14.7,
-    serving: "100g",
+    serving: "100г",
     category: "fat"
   },
   {
     id: 4,
-    name: "Greek Yogurt",
+    name: "Грецький йогурт",
     calories: 59,
     protein: 10,
     carbs: 3.6,
     fat: 0.4,
-    serving: "100g",
+    serving: "100г",
     category: "protein"
   },
   {
     id: 5,
-    name: "Banana",
+    name: "Банан",
     calories: 89,
     protein: 1.1,
     carbs: 22.8,
     fat: 0.3,
-    serving: "100g",
+    serving: "100г",
     category: "carbs"
   },
   {
     id: 6,
-    name: "Almonds",
+    name: "Мигдаль",
     calories: 576,
     protein: 21.2,
     carbs: 21.7,
     fat: 49.4,
-    serving: "100g",
+    serving: "100г",
     category: "fat"
   }
 ];
@@ -115,14 +115,14 @@ const Nutrition = () => {
     <div className="animate-slide-up">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8">
         <div>
-          <h1 className="text-3xl font-bold">Nutrition Tracker</h1>
-          <p className="text-gray-600 mt-1">Track your meals and nutrition</p>
+          <h1 className="text-3xl font-bold">Відстеження харчування</h1>
+          <p className="text-gray-600 mt-1">Відстежуйте ваші прийоми їжі та харчування</p>
         </div>
         
         <div className="mt-4 sm:mt-0 flex space-x-3">
           <button className="bg-primary text-white px-4 py-2 rounded-lg flex items-center hover:bg-primary/90 transition-colors">
             <Plus className="mr-2 h-4 w-4" />
-            <span>Add Custom Food</span>
+            <span>Додати власну їжу</span>
           </button>
         </div>
       </div>
@@ -130,34 +130,34 @@ const Nutrition = () => {
       {/* Nutrition Summary */}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-5 mb-8">
         <ProgressCard 
-          title="Calories" 
+          title="Калорії" 
           value={Math.round(totals.calories)} 
           target={2000} 
-          unit="kcal" 
+          unit="ккал" 
           color="nutrition" 
           icon={<Utensils className="h-5 w-5" />}
         />
         <ProgressCard 
-          title="Protein" 
+          title="Білки" 
           value={Math.round(totals.protein)} 
           target={120} 
-          unit="g" 
+          unit="г" 
           color="health" 
           icon={<Beef className="h-5 w-5" />}
         />
         <ProgressCard 
-          title="Carbs" 
+          title="Вуглеводи" 
           value={Math.round(totals.carbs)} 
           target={250} 
-          unit="g" 
+          unit="г" 
           color="planner" 
           icon={<Apple className="h-5 w-5" />}
         />
         <ProgressCard 
-          title="Fat" 
+          title="Жири" 
           value={Math.round(totals.fat)} 
           target={65} 
-          unit="g" 
+          unit="г" 
           color="habits" 
           icon={<Pizza className="h-5 w-5" />}
         />
@@ -168,7 +168,7 @@ const Nutrition = () => {
         {/* Food Search */}
         <div className="lg:col-span-2">
           <div className="mb-4">
-            <h2 className="text-xl font-bold">Food Database</h2>
+            <h2 className="text-xl font-bold">База даних продуктів</h2>
           </div>
           
           <div className="glass rounded-xl p-5">
@@ -177,7 +177,7 @@ const Nutrition = () => {
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
               <input
                 type="text"
-                placeholder="Search foods..."
+                placeholder="Пошук продуктів..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
@@ -192,7 +192,7 @@ const Nutrition = () => {
                   activeTab === "all" ? "bg-primary text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                 } transition-colors`}
               >
-                All Foods
+                Усі продукти
               </button>
               <button 
                 onClick={() => setActiveTab("protein")}
@@ -200,7 +200,7 @@ const Nutrition = () => {
                   activeTab === "protein" ? "bg-health-500 text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                 } transition-colors`}
               >
-                Protein
+                Білки
               </button>
               <button 
                 onClick={() => setActiveTab("carbs")}
@@ -208,7 +208,7 @@ const Nutrition = () => {
                   activeTab === "carbs" ? "bg-planner-500 text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                 } transition-colors`}
               >
-                Carbs
+                Вуглеводи
               </button>
               <button 
                 onClick={() => setActiveTab("fat")}
@@ -216,17 +216,17 @@ const Nutrition = () => {
                   activeTab === "fat" ? "bg-habits-500 text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                 } transition-colors`}
               >
-                Fats
+                Жири
               </button>
               <button 
                 className="px-4 py-2 rounded-full text-sm whitespace-nowrap bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors"
               >
-                Favorites
+                Вибрані
               </button>
               <button 
                 className="px-4 py-2 rounded-full text-sm whitespace-nowrap bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors"
               >
-                Recent
+                Нещодавні
               </button>
             </div>
             
@@ -247,7 +247,7 @@ const Nutrition = () => {
               
               {filteredFoods.length === 0 && (
                 <div className="col-span-2 text-center py-8">
-                  <p className="text-gray-500">No foods found matching your search criteria.</p>
+                  <p className="text-gray-500">Не знайдено продуктів, що відповідають вашим критеріям пошуку.</p>
                 </div>
               )}
             </div>
@@ -257,13 +257,13 @@ const Nutrition = () => {
         {/* Daily Log */}
         <div>
           <div className="mb-4">
-            <h2 className="text-xl font-bold">Today's Log</h2>
+            <h2 className="text-xl font-bold">Журнал на сьогодні</h2>
           </div>
           
           <div className="glass rounded-xl p-5">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="font-medium">Meals</h3>
-              <button className="text-sm text-primary hover:underline">Clear All</button>
+              <h3 className="font-medium">Прийоми їжі</h3>
+              <button className="text-sm text-primary hover:underline">Очистити все</button>
             </div>
             
             {dailyLog.length > 0 ? (
@@ -276,11 +276,11 @@ const Nutrition = () => {
                         <p className="text-sm text-gray-500">{item.amount} × {item.food.serving}</p>
                       </div>
                       <div className="text-right">
-                        <p className="font-medium">{Math.round(item.food.calories * item.amount)} kcal</p>
+                        <p className="font-medium">{Math.round(item.food.calories * item.amount)} ккал</p>
                         <p className="text-xs text-gray-500">
-                          P: {Math.round(item.food.protein * item.amount)}g &middot; 
-                          C: {Math.round(item.food.carbs * item.amount)}g &middot; 
-                          F: {Math.round(item.food.fat * item.amount)}g
+                          Б: {Math.round(item.food.protein * item.amount)}г &middot; 
+                          В: {Math.round(item.food.carbs * item.amount)}г &middot; 
+                          Ж: {Math.round(item.food.fat * item.amount)}г
                         </p>
                       </div>
                     </div>
@@ -289,15 +289,15 @@ const Nutrition = () => {
                 
                 <div className="mt-4 pt-4 border-t border-gray-100">
                   <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Total</span>
-                    <span className="font-medium">{Math.round(totals.calories)} kcal</span>
+                    <span className="text-gray-600">Всього</span>
+                    <span className="font-medium">{Math.round(totals.calories)} ккал</span>
                   </div>
                   <div className="flex justify-between text-xs text-gray-500 mt-1">
-                    <span>Macros</span>
+                    <span>Макроси</span>
                     <span>
-                      P: {Math.round(totals.protein)}g &middot; 
-                      C: {Math.round(totals.carbs)}g &middot; 
-                      F: {Math.round(totals.fat)}g
+                      Б: {Math.round(totals.protein)}г &middot; 
+                      В: {Math.round(totals.carbs)}г &middot; 
+                      Ж: {Math.round(totals.fat)}г
                     </span>
                   </div>
                 </div>
@@ -305,43 +305,43 @@ const Nutrition = () => {
             ) : (
               <div className="text-center py-8">
                 <Coffee className="mx-auto h-12 w-12 text-gray-300 mb-3" />
-                <p className="text-gray-500">No meals logged yet today.</p>
-                <p className="text-sm text-gray-400 mt-1">Add foods from the database to start tracking.</p>
+                <p className="text-gray-500">Сьогодні ще не записано жодного прийому їжі.</p>
+                <p className="text-sm text-gray-400 mt-1">Додайте продукти з бази даних, щоб почати відстеження.</p>
               </div>
             )}
             
             <div className="mt-6">
               <button className="w-full py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-gray-700 text-sm transition-colors flex items-center justify-center">
-                <span>View Meal History</span>
+                <span>Переглянути історію прийомів їжі</span>
                 <ArrowRight className="ml-2 h-4 w-4" />
               </button>
             </div>
           </div>
           
           <div className="glass rounded-xl p-5 mt-6">
-            <h3 className="font-medium mb-4">Your Nutrition Goals</h3>
+            <h3 className="font-medium mb-4">Ваші цілі харчування</h3>
             
             <div className="space-y-3">
               <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-600">Daily Calories</span>
-                <span className="text-sm font-medium">2,000 kcal</span>
+                <span className="text-sm text-gray-600">Щоденні калорії</span>
+                <span className="text-sm font-medium">2,000 ккал</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-600">Protein</span>
-                <span className="text-sm font-medium">120g (24%)</span>
+                <span className="text-sm text-gray-600">Білки</span>
+                <span className="text-sm font-medium">120г (24%)</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-600">Carbs</span>
-                <span className="text-sm font-medium">250g (50%)</span>
+                <span className="text-sm text-gray-600">Вуглеводи</span>
+                <span className="text-sm font-medium">250г (50%)</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-600">Fat</span>
-                <span className="text-sm font-medium">65g (26%)</span>
+                <span className="text-sm text-gray-600">Жири</span>
+                <span className="text-sm font-medium">65г (26%)</span>
               </div>
               
               <div className="pt-3 mt-2 border-t border-gray-100">
                 <button className="text-primary text-sm hover:underline">
-                  Adjust Nutrition Goals
+                  Налаштувати цілі харчування
                 </button>
               </div>
             </div>
