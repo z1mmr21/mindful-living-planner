@@ -42,7 +42,7 @@ const Habits = () => {
     axios.put(`${import.meta.env.VITE_API_URL}/api/Habit/update-status/${id}?status=${status}`);
 
     setHabits(habits.map(habit => 
-      habit.id === id ? { ...habit, status } : habit
+      habit.id === id ? { ...habit, executions: [...habit.executions, { status }] } : habit
     ));
   };
 
@@ -52,11 +52,9 @@ const Habits = () => {
       name: "",
       description: "",
       category: "General",
-      frequency: "Daily",
+      frequency: "0",
     },
   });
-
-  console.log(habits)
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     const {
@@ -65,8 +63,6 @@ const Habits = () => {
       description,
       frequency
     } = values;
-
-    console.log(values)
 
     try {
       const response = await axios.post(`${import.meta.env.VITE_API_URL}/api/Habit/easy-add?userId=${user.userId}`, {
@@ -157,6 +153,8 @@ const Habits = () => {
     }
   };
 
+  console.log(habits)
+
   return (
     <div className="animate-slide-up">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8">
@@ -185,12 +183,12 @@ const Habits = () => {
             </div>
             <div>
               <p className="text-sm text-gray-500">Completed Today</p>
-              <h2 className="text-2xl font-bold">2/7</h2>
+              <h2 className="text-2xl font-bold">{habits.filter(habit => habit.executions[habit.executions.length - 1].status === 0).length}/{habits.length}</h2>
             </div>
           </div>
         </div>
         
-        <div className="glass rounded-xl p-5">
+        {/* <div className="glass rounded-xl p-5">
           <div className="flex items-center">
             <div className="p-3 rounded-lg bg-habits-100 text-habits-600 mr-4">
               <Calendar className="h-6 w-6" />
@@ -200,8 +198,8 @@ const Habits = () => {
               <h2 className="text-2xl font-bold">3 Habits</h2>
             </div>
           </div>
-        </div>
-        
+        </div> */}
+{/*         
         <div className="glass rounded-xl p-5">
           <div className="flex items-center">
             <div className="p-3 rounded-lg bg-planner-100 text-planner-600 mr-4">
@@ -213,7 +211,7 @@ const Habits = () => {
             </div>
           </div>
         </div>
-        
+         */}
         <div className="glass rounded-xl p-5">
           <div className="flex items-center">
             <div className="p-3 rounded-lg bg-red-100 text-red-600 mr-4">
@@ -221,7 +219,7 @@ const Habits = () => {
             </div>
             <div>
               <p className="text-sm text-gray-500">Needs Attention</p>
-              <h2 className="text-2xl font-bold">1 Habit</h2>
+              <h2 className="text-2xl font-bold">{habits.filter(habit => habit.executions[habit.executions.length - 1].status === 2).length} habits</h2>
             </div>
           </div>
         </div>
@@ -345,6 +343,7 @@ const Habits = () => {
                       <select
                         {...field}
                         className="pl-3 w-full p-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                        defaultValue={'0'}
                       >
                         <option value="0">Daily</option>
                         <option value="1">Three Times a Week</option>
