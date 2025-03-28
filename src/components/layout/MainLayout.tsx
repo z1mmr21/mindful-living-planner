@@ -11,8 +11,7 @@ import {
   CheckCircle, 
   Menu,
   X,
-  LogIn,
-  Map
+  LogIn
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -67,7 +66,7 @@ export function MainLayout({ children }: MainLayoutProps) {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="min-h-screen flex bg-background">
       {/* Mobile menu toggle */}
       <div className="md:hidden fixed top-4 left-4 z-50">
         <button
@@ -122,31 +121,6 @@ export function MainLayout({ children }: MainLayoutProps) {
                 </a>
               );
             })}
-            
-            <div className="pt-4 mt-2 border-t border-gray-200">
-              <a
-                href="/sitemap"
-                className={cn(
-                  "group flex items-center px-3 py-3 rounded-lg text-sm font-medium transition-all duration-200",
-                  location.pathname === "/sitemap" 
-                    ? "bg-primary/10 text-primary" 
-                    : "text-gray-700 hover:bg-gray-100"
-                )}
-              >
-                <Map
-                  className={cn(
-                    "mr-3 h-5 w-5 flex-shrink-0 transition-colors duration-200",
-                    location.pathname === "/sitemap" ? "text-primary" : "text-gray-500 group-hover:text-gray-700"
-                  )}
-                  aria-hidden="true"
-                />
-                Карта сайту
-                
-                {location.pathname === "/sitemap" && (
-                  <div className="ml-auto w-1.5 h-5 bg-primary rounded-full" />
-                )}
-              </a>
-            </div>
           </nav>
         </div>
       </div>
@@ -159,17 +133,6 @@ export function MainLayout({ children }: MainLayoutProps) {
         <main className="p-6 md:p-8 animate-fade-in">
           {children}
         </main>
-        
-        {/* Footer */}
-        <footer className={cn(
-          "py-4 px-6 border-t border-gray-200 text-center text-sm text-gray-500",
-          isSidebarOpen ? "md:ml-64" : "md:ml-0"
-        )}>
-          <p>© 2023 Mindful Living. Всі права захищені.</p>
-          <div className="mt-2">
-            <a href="/sitemap" className="text-primary hover:underline">Карта сайту</a>
-          </div>
-        </footer>
       </div>
       
       {/* Mobile overlay */}
