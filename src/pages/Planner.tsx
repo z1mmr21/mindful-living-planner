@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { 
   CalendarDays, 
   ChevronLeft, 
@@ -59,11 +59,17 @@ const Planner = () => {
   const [events, setEvents] = useState(sampleEvents);
   const [selectedDate, setSelectedDate] = useState(currentDay);
   
+  console.log(selectedDate)
+
   const toggleEventCompletion = (id: number) => {
     setEvents(events.map(event => 
       event.id === id ? { ...event, isCompleted: !event.isCompleted } : event
     ));
   };
+
+  useEffect(() => {
+
+  }, [])
 
   return (
     <div className="animate-slide-up max-w-7xl mx-auto">
@@ -138,7 +144,7 @@ const Planner = () => {
           </div>
 
           {/* Quick Add Widget */}
-          <div className="glass rounded-xl p-4 shadow-sm">
+          {/* <div className="glass rounded-xl p-4 shadow-sm">
             <h3 className="font-medium mb-3 text-gray-700">Швидке додавання</h3>
             
             <div className="space-y-2">
@@ -167,7 +173,7 @@ const Planner = () => {
                 </button>
               </div>
             </div>
-          </div>
+          </div> */}
         
           {/* Upcoming Events */}
           <div className="glass rounded-xl p-4 shadow-sm">
@@ -217,7 +223,7 @@ const Planner = () => {
                 Розклад на сьогодні
               </h2>
               
-              <div className="flex items-center space-x-2">
+              {/* <div className="flex items-center space-x-2">
                 <div className="bg-gray-100 p-0.5 rounded-md flex">
                   <button className="px-3 py-1 text-sm bg-white shadow-sm rounded-md">
                     День
@@ -229,7 +235,7 @@ const Planner = () => {
                     Місяць
                   </button>
                 </div>
-              </div>
+              </div> */}
             </div>
             
             {/* Events List */}
@@ -268,7 +274,7 @@ const Planner = () => {
             </div>
             
             {/* Time Slots */}
-            <div className="mt-8 space-y-0">
+            {/* <div className="mt-8 space-y-0">
               <h3 className="font-medium mb-4 text-gray-700">Часові блоки</h3>
               
               {Array.from({ length: 8 }, (_, i) => i + 9).map(hour => {
@@ -296,7 +302,7 @@ const Planner = () => {
                   </div>
                 );
               })}
-            </div>
+            </div> */}
           </div>
         </div>
       </div>

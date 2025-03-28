@@ -31,7 +31,7 @@ const navigation: NavItem[] = [
   { title: 'Звички', icon: CheckCircle, path: '/habits' },
   { title: 'Планувальник', icon: CalendarDays, path: '/planner' },
   { title: 'Харчування', icon: Utensils, path: '/nutrition' },
-  { title: 'Аналітика', icon: LineChart, path: '/analytics' },
+  // { title: 'Аналітика', icon: LineChart, path: '/analytics' },
   { title: 'Профіль', icon: User, path: '/profile' },
   { title: 'Налаштування', icon: Settings, path: '/settings' },
 ];

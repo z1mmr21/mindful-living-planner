@@ -77,7 +77,7 @@ const App = () => (
                   />
                 }
               />
-              <Route
+              {/* <Route
                 path="/analytics" 
                 element={
                   <PrivateRoute
@@ -88,7 +88,7 @@ const App = () => (
                     }
                   />
                 } 
-              />
+              /> */}
               <Route 
                 path="/profile" 
                 element={
