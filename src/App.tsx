@@ -12,6 +12,7 @@ import Nutrition from "./pages/Nutrition";
 import Analytics from "./pages/Analytics";
 import Profile from "./pages/Profile";
 import Settings from "./pages/Settings";
+import Sitemap from "./pages/Sitemap";
 import NotFound from "./pages/NotFound";
 import Auth from "./pages/Auth";
 import { AuthProvider } from "./context/Auth/AuthProvider";
@@ -108,6 +109,18 @@ const App = () => (
                     element={
                       <MainLayout>
                         <Settings />
+                      </MainLayout>
+                    }
+                  />
+                } 
+              />
+              <Route 
+                path="/sitemap" 
+                element={
+                  <PrivateRoute
+                    element={
+                      <MainLayout>
+                        <Sitemap />
                       </MainLayout>
                     }
                   />
