@@ -1,5 +1,6 @@
 
 import { useState } from 'react';
+import { format } from "date-fns";
 import { 
   CalendarDays, 
   ChevronLeft, 
@@ -7,9 +8,15 @@ import {
   Plus,
   Clock,
   CheckCircle,
-  Calendar
+  Calendar as CalendarIcon,
+  Save
 } from 'lucide-react';
 import { CalendarEvent } from '@/components/ui/calendar-event';
+import { Calendar } from '@/components/ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Button } from '@/components/ui/button';
+import { toast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
 // Sample data
 const days = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
@@ -27,7 +34,8 @@ const sampleEvents = [
     time: "9:00 - 10:00",
     category: "work" as const,
     description: "Щотижневе узгодження",
-    isCompleted: false
+    isCompleted: false,
+    date: new Date()
   },
   {
     id: 2,
@@ -35,7 +43,8 @@ const sampleEvents = [
     time: "12:30 - 13:30",
     category: "fitness" as const,
     description: "День кардіо",
-    isCompleted: false
+    isCompleted: false,
+    date: new Date()
   },
   {
     id: 3,
@@ -43,7 +52,8 @@ const sampleEvents = [
     time: "15:00 - 16:00",
     category: "health" as const,
     description: "Щорічний огляд",
-    isCompleted: false
+    isCompleted: false,
+    date: new Date()
   },
   {
     id: 4,
@@ -51,19 +61,79 @@ const sampleEvents = [
     time: "19:00 - 20:30",
     category: "personal" as const,
     description: "Вдома",
-    isCompleted: false
+    isCompleted: false,
+    date: new Date()
   }
 ];
 
 const Planner = () => {
   const [events, setEvents] = useState(sampleEvents);
-  const [selectedDate, setSelectedDate] = useState(currentDay);
+  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+  const [selectedDay, setSelectedDay] = useState(currentDay);
+  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+  const [isSending, setIsSending] = useState(false);
   
   const toggleEventCompletion = (id: number) => {
     setEvents(events.map(event => 
       event.id === id ? { ...event, isCompleted: !event.isCompleted } : event
     ));
   };
+
+  const sendDateToServer = async () => {
+    try {
+      setIsSending(true);
+      
+      // Replace with your actual API endpoint
+      const apiUrl = `${import.meta.env.VITE_API_URL}/calendar/date`;
+      
+      const response = await fetch(apiUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          date: selectedDate,
+          events: events.filter(event => {
+            // Compare only year, month, and day
+            const eventDate = new Date(event.date);
+            return (
+              eventDate.getFullYear() === selectedDate.getFullYear() &&
+              eventDate.getMonth() === selectedDate.getMonth() &&
+              eventDate.getDate() === selectedDate.getDate()
+            );
+          })
+        }),
+      });
+      
+      if (!response.ok) {
+        throw new Error('Помилка при збереженні дати');
+      }
+      
+      toast({
+        title: "Успіх!",
+        description: `Дата ${format(selectedDate, "dd.MM.yyyy")} успішно збережена`,
+      });
+    } catch (error) {
+      console.error('Помилка при відправці дати:', error);
+      toast({
+        title: "Помилка",
+        description: 'Не вдалося відправити дату на сервер',
+        variant: "destructive"
+      });
+    } finally {
+      setIsSending(false);
+    }
+  };
+
+  // Filter events by selected date
+  const filteredEvents = events.filter(event => {
+    const eventDate = new Date(event.date);
+    return (
+      eventDate.getFullYear() === selectedDate.getFullYear() &&
+      eventDate.getMonth() === selectedDate.getMonth() &&
+      eventDate.getDate() === selectedDate.getDate()
+    );
+  });
 
   return (
     <div className="animate-slide-up max-w-7xl mx-auto">
@@ -73,11 +143,54 @@ const Planner = () => {
           <p className="text-gray-600 mt-1">Плануйте та організовуйте свій день</p>
         </div>
         
-        <div className="mt-4 sm:mt-0">
-          <button className="bg-primary text-white px-4 py-2 rounded-lg flex items-center hover:bg-primary/90 transition-colors">
+        <div className="mt-4 sm:mt-0 flex items-center gap-2">
+          <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
+            <PopoverTrigger asChild>
+              <Button
+                variant={"outline"}
+                className={cn(
+                  "w-[240px] justify-start text-left font-normal",
+                  !selectedDate && "text-muted-foreground"
+                )}
+              >
+                <CalendarIcon className="mr-2 h-5 w-5" />
+                {selectedDate ? format(selectedDate, "PPP") : <span>Оберіть дату</span>}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0" align="start">
+              <Calendar
+                mode="single"
+                selected={selectedDate}
+                onSelect={(date) => {
+                  if (date) {
+                    setSelectedDate(date);
+                    setSelectedDay(date.getDate());
+                    setIsCalendarOpen(false);
+                  }
+                }}
+                initialFocus
+                className={cn("p-3 pointer-events-auto")}
+              />
+            </PopoverContent>
+          </Popover>
+
+          <Button 
+            variant="default" 
+            onClick={sendDateToServer} 
+            disabled={isSending}
+            size="sm"
+          >
+            <Save className="mr-2 h-4 w-4" />
+            {isSending ? 'Відправка...' : 'Зберегти дату'}
+          </Button>
+          
+          <Button 
+            variant="default" 
+            size="sm"
+          >
             <Plus className="mr-2 h-4 w-4" />
             <span>Нова подія</span>
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -115,14 +228,20 @@ const Planner = () => {
             <div className="grid grid-cols-7 gap-1">
               {monthDays.map(day => {
                 const isCurrentDay = day === currentDay;
-                const isSelected = day === selectedDate;
+                const isSelected = day === selectedDay;
                 const isPrevMonth = day > 25;
                 const isNextMonth = day < 7 && parseInt(monthDays[14].toString()) > 14;
                 
                 return (
                   <div 
                     key={day}
-                    onClick={() => setSelectedDate(day)}
+                    onClick={() => {
+                      setSelectedDay(day);
+                      // Create a new date object based on the selected day
+                      const newDate = new Date(selectedDate);
+                      newDate.setDate(day);
+                      setSelectedDate(newDate);
+                    }}
                     className={`
                       h-8 w-8 rounded-full flex items-center justify-center text-xs
                       ${isPrevMonth || isNextMonth ? 'text-gray-300' : 'text-gray-700'} 
@@ -214,7 +333,7 @@ const Planner = () => {
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-xl font-bold flex items-center">
                 <Clock className="h-5 w-5 mr-2 text-planner-600" />
-                Розклад на сьогодні
+                Розклад на {format(selectedDate, "dd.MM.yyyy")}
               </h2>
               
               <div className="flex items-center space-x-2">
@@ -234,7 +353,7 @@ const Planner = () => {
             
             {/* Events List */}
             <div className="space-y-2 mb-6">
-              {events.map(event => (
+              {filteredEvents.map(event => (
                 <div key={event.id} className="flex items-start p-1">
                   <button 
                     onClick={() => toggleEventCompletion(event.id)}
@@ -255,10 +374,10 @@ const Planner = () => {
                 </div>
               ))}
               
-              {events.length === 0 && (
+              {filteredEvents.length === 0 && (
                 <div className="text-center py-12">
-                  <Calendar className="h-12 w-12 mx-auto text-gray-300 mb-3" />
-                  <p className="text-gray-500 mb-3">На сьогодні немає запланованих подій.</p>
+                  <CalendarIcon className="h-12 w-12 mx-auto text-gray-300 mb-3" />
+                  <p className="text-gray-500 mb-3">На {format(selectedDate, "dd.MM.yyyy")} немає запланованих подій.</p>
                   <button className="inline-flex items-center px-4 py-2 bg-primary text-white rounded-lg">
                     <Plus className="mr-2 h-4 w-4" />
                     Додати подію
@@ -273,7 +392,7 @@ const Planner = () => {
               
               {Array.from({ length: 8 }, (_, i) => i + 9).map(hour => {
                 // Check if there is an event at this hour
-                const hourEvents = events.filter(event => {
+                const hourEvents = filteredEvents.filter(event => {
                   const startHour = parseInt(event.time.split(':')[0]);
                   return startHour === hour || (hour === 12 && startHour === 12);
                 });
