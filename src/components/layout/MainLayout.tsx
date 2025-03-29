@@ -159,17 +159,6 @@ export function MainLayout({ children }: MainLayoutProps) {
         <main className="p-6 md:p-8 animate-fade-in">
           {children}
         </main>
-        
-        {/* Footer */}
-        <footer className={cn(
-          "py-4 px-6 border-t border-gray-200 text-center text-sm text-gray-500",
-          isSidebarOpen ? "md:ml-64" : "md:ml-0"
-        )}>
-          <p>© 2023 Mindful Living. Всі права захищені.</p>
-          <div className="mt-2">
-            <a href="/sitemap" className="text-primary hover:underline">Карта сайту</a>
-          </div>
-        </footer>
       </div>
       
       {/* Mobile overlay */}

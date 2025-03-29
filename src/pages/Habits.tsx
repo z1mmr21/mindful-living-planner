@@ -36,6 +36,7 @@ const Habits = () => {
   const { user } = useContext(AuthContext);
   const { toast } = useToast();
   const [habits, setHabits] = useState([]);
+  const [totalHabitsCounter, setTotalHabitsCounter] = useState(0);
   const [filter, setFilter] = useState("all");
   const [openNewHabitDialog, setOpenNewHabitDialog] = useState(false);
   
@@ -97,18 +98,6 @@ const Habits = () => {
   };
 
   useEffect(() => {
-    const fetchDataByFilter = async () => {
-      try {
-        const result = await axios.get(`${import.meta.env.VITE_API_URL}/api/Habit/user/${user.userId}/status/${States[filter]}`);
-        
-        const data = result.data || []
-  
-        return data;
-      } catch {
-        return [];
-      }
-    };
-    
     const fetchData = async () => {
       try {
         const result = await axios.get(`${import.meta.env.VITE_API_URL}/api/Habit/user/${user.userId}`);
@@ -122,11 +111,10 @@ const Habits = () => {
       }
     };
 
-    if (filter !== 'all') {
-      fetchDataByFilter().then(setHabits);
-    } else {
-      fetchData().then(setHabits);
-    }
+    fetchData().then(data => {
+      setHabits(data);
+      setTotalHabitsCounter(data.length);
+    });
   }, [filter, setHabits, user]);
 
   const fetchDataByFilter = async () => {
@@ -154,7 +142,19 @@ const Habits = () => {
     }
   };
 
-  console.log(habits)
+  const filteredHabits = habits.filter((habit => {
+    switch(filter) {
+      case "completed":
+        return habit.executions[habit.executions.length - 1].status === 0
+      case "missed":
+        return habit.executions[habit.executions.length - 1].status === 2
+      case "pending":
+        return habit.executions[habit.executions.length - 1].status === 1
+      case "all":
+      default:
+        return true
+    }
+  }));
 
   return (
     <div className="animate-slide-up">
@@ -184,7 +184,7 @@ const Habits = () => {
             </div>
             <div>
               <p className="text-sm text-gray-500">Виконано сьогодні</p>
-              <h2 className="text-2xl font-bold">{habits.filter(habit => habit.executions[habit.executions.length - 1].status === 0).length}/{habits.length}</h2>
+              <h2 className="text-2xl font-bold">{habits.filter(habit => habit.executions[habit.executions.length - 1].status === 0).length}/{totalHabitsCounter}</h2>
             </div>
           </div>
         </div>
@@ -240,7 +240,7 @@ const Habits = () => {
 
       {/* Habits Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {habits.map(habit => (
+        {filteredHabits.map(habit => (
           <HabitCard
             key={habit.id}
             title={habit.title}
