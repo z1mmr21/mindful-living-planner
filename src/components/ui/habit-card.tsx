@@ -1,9 +1,10 @@
 
 import { useState } from "react";
-import { CheckCircle, XCircle, Circle } from "lucide-react";
+import { CheckCircle, XCircle, Circle, TrashIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface HabitCardProps {
+  id: number;
   title: string;
   description?: string;
   streak?: number;
@@ -11,6 +12,7 @@ interface HabitCardProps {
   frequencyType?: number;
   status?: number;
   onStatusChange?: (status: States) => void;
+  onDelete?: (id: number) => void;
   className?: string;
 }
 
@@ -29,13 +31,14 @@ enum States {
 }
 
 export function HabitCard({
+  id,
   title,
   description,
-  streak = 0,
   category = "General",
   frequencyType = 0,
   status = 1,
   onStatusChange,
+  onDelete,
   className,
 }: HabitCardProps) {
   const [currentStatus, setCurrentStatus] = useState(status);
@@ -107,13 +110,9 @@ export function HabitCard({
         </div>
         
         <div className="flex items-center">
-          <span className="text-sm font-medium flex items-center">
-            <span className={cn(
-              "mr-1.5 h-2 w-2 rounded-full inline-block",
-              streak > 0 ? "bg-green-500" : "bg-gray-300"
-            )}></span>
-            {streak} day streak
-          </span>
+          <button className="text-red-500 hover:text-red-700" onClick={() => onDelete(id)}>
+            <TrashIcon />
+          </button>
         </div>
       </div>
     </div>

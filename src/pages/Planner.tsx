@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { format } from "date-fns";
 import { 
   CalendarDays, 
@@ -17,6 +17,8 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Button } from '@/components/ui/button';
 import { toast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { AuthContext } from '@/context/Auth/AuthProvider';
+import axios from 'axios';
 
 // Sample data
 const days = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
@@ -68,11 +70,18 @@ const sampleEvents = [
 
 const Planner = () => {
   const [events, setEvents] = useState(sampleEvents);
+  const [todayEvents, setTodayEvents] = useState([]);
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
-  const [selectedDay, setSelectedDay] = useState(currentDay);
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const [isSending, setIsSending] = useState(false);
-  
+  console.log(`${selectedDate.toISOString()}`)
+  const { user } = useContext(AuthContext)
+
+  useEffect(() => {
+    axios.get(`${import.meta.env.VITE_API_URL}/api/Events/user/${user.userId}`)
+    axios.get(`${import.meta.env.VITE_API_URL}/api/Events?userId=${user.userId}&date=${selectedDate.toISOString()}`)
+  }, [user, selectedDate])
+
   const toggleEventCompletion = (id: number) => {
     setEvents(events.map(event => 
       event.id === id ? { ...event, isCompleted: !event.isCompleted } : event
@@ -164,7 +173,6 @@ const Planner = () => {
                 onSelect={(date) => {
                   if (date) {
                     setSelectedDate(date);
-                    setSelectedDay(date.getDate());
                     setIsCalendarOpen(false);
                   }
                 }}
@@ -173,16 +181,6 @@ const Planner = () => {
               />
             </PopoverContent>
           </Popover>
-
-          <Button 
-            variant="default" 
-            onClick={sendDateToServer} 
-            disabled={isSending}
-            size="sm"
-          >
-            <Save className="mr-2 h-4 w-4" />
-            {isSending ? 'Відправка...' : 'Зберегти дату'}
-          </Button>
           
           <Button 
             variant="default" 
@@ -197,98 +195,6 @@ const Planner = () => {
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         {/* Left Side - Calendar and Quick Add */}
         <div className="lg:col-span-1 space-y-6">
-          {/* Calendar */}
-          <div className="glass rounded-xl p-4 shadow-sm">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center">
-                <CalendarDays className="h-5 w-5 text-primary mr-2" />
-                <h2 className="text-xl font-bold">{currentMonth} {currentYear}</h2>
-              </div>
-              
-              <div className="flex items-center space-x-1">
-                <button className="p-1.5 rounded-full hover:bg-gray-100">
-                  <ChevronLeft className="h-4 w-4" />
-                </button>
-                <button className="p-1.5 rounded-full hover:bg-gray-100">
-                  <ChevronRight className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-            
-            {/* Calendar Days */}
-            <div className="grid grid-cols-7 gap-1 mb-2">
-              {days.map(day => (
-                <div key={day} className="text-center text-xs font-medium text-gray-500 py-1">
-                  {day}
-                </div>
-              ))}
-            </div>
-            
-            {/* Calendar Grid */}
-            <div className="grid grid-cols-7 gap-1">
-              {monthDays.map(day => {
-                const isCurrentDay = day === currentDay;
-                const isSelected = day === selectedDay;
-                const isPrevMonth = day > 25;
-                const isNextMonth = day < 7 && parseInt(monthDays[14].toString()) > 14;
-                
-                return (
-                  <div 
-                    key={day}
-                    onClick={() => {
-                      setSelectedDay(day);
-                      // Create a new date object based on the selected day
-                      const newDate = new Date(selectedDate);
-                      newDate.setDate(day);
-                      setSelectedDate(newDate);
-                    }}
-                    className={`
-                      h-8 w-8 rounded-full flex items-center justify-center text-xs
-                      ${isPrevMonth || isNextMonth ? 'text-gray-300' : 'text-gray-700'} 
-                      ${isSelected ? 'bg-primary text-white' : isCurrentDay ? 'bg-primary/10 text-primary' : 'hover:bg-gray-100'} 
-                      cursor-pointer transition-colors
-                    `}
-                  >
-                    {day}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Quick Add Widget */}
-          <div className="glass rounded-xl p-4 shadow-sm">
-            <h3 className="font-medium mb-3 text-gray-700">Швидке додавання</h3>
-            
-            <div className="space-y-2">
-              <div className="flex items-center space-x-2 p-2 hover:bg-gray-50 rounded-md transition-colors">
-                <div className="w-3 h-3 rounded-full bg-blue-500"></div>
-                <button className="text-sm text-gray-700 hover:text-primary">
-                  + Робоча подія
-                </button>
-              </div>
-              <div className="flex items-center space-x-2 p-2 hover:bg-gray-50 rounded-md transition-colors">
-                <div className="w-3 h-3 rounded-full bg-green-500"></div>
-                <button className="text-sm text-gray-700 hover:text-primary">
-                  + Подія фітнесу
-                </button>
-              </div>
-              <div className="flex items-center space-x-2 p-2 hover:bg-gray-50 rounded-md transition-colors">
-                <div className="w-3 h-3 rounded-full bg-red-500"></div>
-                <button className="text-sm text-gray-700 hover:text-primary">
-                  + Подія здоров'я
-                </button>
-              </div>
-              <div className="flex items-center space-x-2 p-2 hover:bg-gray-50 rounded-md transition-colors">
-                <div className="w-3 h-3 rounded-full bg-purple-500"></div>
-                <button className="text-sm text-gray-700 hover:text-primary">
-                  + Особиста подія
-                </button>
-              </div>
-            </div>
-          </div>
-        
-          {/* Upcoming Events */}
           <div className="glass rounded-xl p-4 shadow-sm">
             <h3 className="font-medium text-gray-700 mb-3">Майбутні події</h3>
             <div className="space-y-3">
@@ -336,7 +242,7 @@ const Planner = () => {
                 Розклад на {format(selectedDate, "dd.MM.yyyy")}
               </h2>
               
-              <div className="flex items-center space-x-2">
+              {/* <div className="flex items-center space-x-2">
                 <div className="bg-gray-100 p-0.5 rounded-md flex">
                   <button className="px-3 py-1 text-sm bg-white shadow-sm rounded-md">
                     День
@@ -348,7 +254,7 @@ const Planner = () => {
                     Місяць
                   </button>
                 </div>
-              </div>
+              </div> */}
             </div>
             
             {/* Events List */}
@@ -387,7 +293,7 @@ const Planner = () => {
             </div>
             
             {/* Time Slots */}
-            <div className="mt-8 space-y-0">
+            {/* <div className="mt-8 space-y-0">
               <h3 className="font-medium mb-4 text-gray-700">Часові блоки</h3>
               
               {Array.from({ length: 8 }, (_, i) => i + 9).map(hour => {
@@ -415,7 +321,7 @@ const Planner = () => {
                   </div>
                 );
               })}
-            </div>
+            </div> */}
           </div>
         </div>
       </div>
