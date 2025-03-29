@@ -1,10 +1,12 @@
 
 import { useState } from "react";
-import { CheckCircle, XCircle, Circle, TrashIcon } from "lucide-react";
+import { CheckCircle, XCircle, Circle, TrashIcon, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface HabitCardProps {
-  id: number;
+  isDisabled?: boolean,
+  shouldShowDelete?: boolean,
+  id?: number;
   title: string;
   description?: string;
   streak?: number;
@@ -31,6 +33,8 @@ enum States {
 }
 
 export function HabitCard({
+  isDisabled = false,
+  shouldShowDelete = false,
   id,
   title,
   description,
@@ -79,6 +83,7 @@ export function HabitCard({
       <div className="flex items-center justify-between mt-4">
         <div className="flex items-center space-x-4">
           <button
+            disabled={isDisabled}
             onClick={() => handleStatusChange(0)}
             className={cn(
               "transition-all p-1 rounded-full",
@@ -89,6 +94,7 @@ export function HabitCard({
           </button>
           
           <button
+            disabled={isDisabled}
             onClick={() => handleStatusChange(2)}
             className={cn(
               "transition-all p-1 rounded-full",
@@ -99,6 +105,7 @@ export function HabitCard({
           </button>
           
           <button
+            disabled={isDisabled}
             onClick={() => handleStatusChange(1)}
             className={cn(
               "transition-all p-1 rounded-full",
@@ -108,12 +115,14 @@ export function HabitCard({
             <Circle className="h-6 w-6" />
           </button>
         </div>
+        {shouldShowDelete && (
+          <div className="flex items-center">
+            <button className="text-red-500 hover:text-red-200" onClick={() => onDelete(id)}>
+              <X />
+            </button>
+          </div>
+        )}
         
-        <div className="flex items-center">
-          <button className="text-red-500 hover:text-red-700" onClick={() => onDelete(id)}>
-            <TrashIcon />
-          </button>
-        </div>
       </div>
     </div>
   );

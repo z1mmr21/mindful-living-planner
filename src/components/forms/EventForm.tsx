@@ -13,18 +13,18 @@ import axios from "axios";
 
 const CATEGORY_MAP = {
   "work": 0,
-  "personal": 1,
+  "personal": 3,
   "health": 2,
-  "fitness": 3,
+  "fitness": 1,
   "other": 4
 };
 
 // For display purposes, reverse mapping
 const CATEGORY_LABELS = {
   0: "Робота",
-  1: "Особисте",
+  3: "Особисте",
   2: "Здоров'я",
-  3: "Фітнес",
+  1: "Фітнес",
   4: "Інше"
 };
 
@@ -56,7 +56,7 @@ const EventForm = ({ userId, selectedDate, onSuccess, onCancel }: EventFormProps
     endDate.setHours(endHours, endMinutes);
     
     const eventData = {
-      id: 0, // Server will assign real ID
+      id: 0,
       userId,
       title,
       category,

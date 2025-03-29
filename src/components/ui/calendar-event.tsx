@@ -1,9 +1,11 @@
 
 import { cn } from "@/lib/utils";
+import { DeleteIcon, TrashIcon, X } from "lucide-react";
 
 type EventCategory = "work" | "fitness" | "personal" | "health" | "other";
 
 interface CalendarEventProps {
+  shouldShowDelete?: boolean,
   title: string;
   time: string;
   category: EventCategory;
@@ -11,7 +13,16 @@ interface CalendarEventProps {
   isCompleted?: boolean;
   className?: string;
   onClick?: () => void;
+  onDelete?: (e) => void;
 }
+
+enum CATEGORY_MAP {
+  "work",
+  "fitness",
+  "health",
+  "personal",
+  "other"
+};
 
 const categoryColors: Record<EventCategory, string> = {
   work: "border-blue-500 bg-blue-50",
@@ -22,6 +33,7 @@ const categoryColors: Record<EventCategory, string> = {
 };
 
 export function CalendarEvent({
+  shouldShowDelete = false,
   title,
   time,
   category,
@@ -29,13 +41,15 @@ export function CalendarEvent({
   isCompleted = false,
   className,
   onClick,
+  onDelete,
 }: CalendarEventProps) {
+
   return (
     <div
       onClick={onClick}
       className={cn(
-        "rounded-lg p-3 border-l-4 mb-2 transition-all cursor-pointer",
-        categoryColors[category],
+        "flex justify-between items-center rounded-lg p-3 border-l-4 mb-2 transition-all cursor-pointer",
+        categoryColors[CATEGORY_MAP[category]],
         isCompleted && "opacity-60",
         "hover:shadow-md",
         className
@@ -53,7 +67,19 @@ export function CalendarEvent({
             <p className="text-sm text-gray-600 mt-1">{description}</p>
           )}
         </div>
+      </div>
+
+      <div className="flex flex-col gap-3 items-end">
         <div className="text-sm font-medium">{time}</div>
+
+        {shouldShowDelete && (
+          <button 
+            className="text-red-500 hover:text-red-700"
+            onClick={onDelete}
+          >
+            <X />
+          </button>
+        )}
       </div>
     </div>
   );

@@ -11,6 +11,9 @@ import { StatCard } from '@/components/ui/stat-card';
 import { HabitCard } from '@/components/ui/habit-card';
 import { ProgressCard } from '@/components/ui/progress-card';
 import { CalendarEvent } from '@/components/ui/calendar-event';
+import { useContext, useEffect, useState } from 'react';
+import axios from 'axios';
+import { AuthContext } from '@/context/Auth/AuthProvider';
 
 const Index = () => {
   // Sample data - in a real app, this would come from an API or state management
@@ -20,6 +23,67 @@ const Index = () => {
     month: 'long',
     day: 'numeric'
   });
+
+  const { user } = useContext(AuthContext);
+  const [habits, setHabits] = useState([]);
+  const [totalHabitsCounter, setTotalHabitsCounter] = useState(0);
+  const [filter, setFilter] = useState("all");
+  const [openNewHabitDialog, setOpenNewHabitDialog] = useState(false);
+  const [events, setEvents] = useState([]);
+  const [nextDayEvents, setNextDayEvents] = useState([]);
+  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+  const [isEventModalOpen, setIsEventModalOpen] = useState(false);
+
+  useEffect(() => {
+    const fetchEvents = async () => {
+      try {
+        if (!user?.userId) return;
+        const editedDate = selectedDate;
+        
+        editedDate.setHours(editedDate.getHours() + 2);
+
+        const datePart = editedDate.toISOString().split('T')[0];
+
+        const response = await axios.get(
+          `${import.meta.env.VITE_API_URL}/api/Events?userId=${user.userId}&date=${datePart}`
+        );
+
+        setEvents(response.data);
+      } catch (error) {
+        console.error('Error fetching events:', error);
+      }
+    };
+    
+    fetchEvents();
+  }, [user, selectedDate]);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const result = await axios.get(`${import.meta.env.VITE_API_URL}/api/Habit/user/${user.userId}`);
+        
+        const data = result.data
+
+        return data;
+
+      } catch {
+        return [];
+      }
+    };
+
+    fetchData().then(data => {
+      setHabits(data);
+      setTotalHabitsCounter(data.length);
+    });
+  }, [setHabits, user]);
+  
+  const addHours = (dateString, hours) => {
+    const date = new Date(dateString);
+    date.setHours(date.getHours() + hours);
+    return date.toISOString().split('T')[1].split(':').slice(0, 2).join(':');
+  };
 
   return (
     <div className="animate-slide-up">
@@ -42,31 +106,17 @@ const Index = () => {
       <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 mb-8">
         <StatCard 
           title="Виконані звички" 
-          value="3/5" 
-          change="60% сьогодні" 
+          value={`${habits.filter(habit => habit.executions[habit.executions.length - 1].status === 0).length}/${totalHabitsCounter}`} 
+          change={habits.filter(habit => habit.executions[habit.executions.length - 1].status === 0).length / totalHabitsCounter * 100} 
           positive={true} 
           icon={<CheckCircle className="h-5 w-5 text-health-600" />} 
         />
         <StatCard 
           title="Сьогоднішні події" 
-          value="4" 
-          change="2 виконано" 
+          value={events.length} 
+          change={events.filter(event => event.isCompleted).length / events.length * 100} 
           positive={true} 
           icon={<CalendarDays className="h-5 w-5 text-planner-600" />} 
-        />
-        <StatCard 
-          title="Калорії" 
-          value="1,450" 
-          change="72% від норми" 
-          positive={true} 
-          icon={<Utensils className="h-5 w-5 text-nutrition-600" />} 
-        />
-        <StatCard 
-          title="Активні дні" 
-          value="5" 
-          change="Серія" 
-          positive={true} 
-          icon={<TrendingUp className="h-5 w-5 text-habits-600" />} 
         />
       </div>
 
@@ -82,34 +132,16 @@ const Index = () => {
           </div>
           
           <div className="space-y-4">
-            <HabitCard 
-              name="Ранкова медитація" 
-              description="10 хвилин усвідомленості" 
-              streak={5} 
-              category="Оздоровлення" 
-              status="completed" 
-            />
-            <HabitCard 
-              name="8 склянок води" 
-              description="Підтримуйте гідратацію протягом дня" 
-              streak={2} 
-              category="Здоров'я" 
-              status="pending" 
-            />
-            <HabitCard 
-              name="Читати 30 хвилин" 
-              description="Продовжити читати поточну книгу" 
-              streak={10} 
-              category="Особисте" 
-              status="pending" 
-            />
-            <HabitCard 
-              name="Тренування" 
-              description="30 хвилин кардіо або силові" 
-              streak={3} 
-              category="Фітнес" 
-              status="pending" 
-            />
+            {habits.map(habit => (
+              <HabitCard
+                isDisabled
+                key={habit.id}
+                title={habit.title} 
+                description={habit.description} 
+                category={habit.category} 
+                status={habit.executions[habit.executions.length - 1].status} 
+              />
+            ))}
           </div>
         </div>
 
@@ -120,30 +152,15 @@ const Index = () => {
           </div>
           
           <div className="glass rounded-xl p-4 mb-6">
-            <CalendarEvent 
-              title="Командна зустріч" 
-              time="9:00 - 10:00" 
-              category="work" 
-              isCompleted={true}
-            />
-            <CalendarEvent 
-              title="Тренування в залі" 
-              time="12:30 - 13:30" 
-              category="fitness" 
-              isCompleted={false}
-            />
-            <CalendarEvent 
-              title="Прийом у лікаря" 
-              time="15:00 - 16:00" 
-              category="health" 
-              isCompleted={false}
-            />
-            <CalendarEvent 
-              title="Сімейна вечеря" 
-              time="19:00 - 20:30" 
-              category="personal" 
-              isCompleted={false}
-            />
+            {events.map(event => (
+              <CalendarEvent
+                key={event.id}
+                title={event.title}
+                time={`${addHours(event.startTime, 4)}-${addHours(event.endTime, 4)}`}
+                category={event.category}
+                isCompleted={event.status}
+              />
+            ))}
             
             <div className="mt-4">
               <a href="/planner" className="text-primary flex items-center text-sm justify-center">

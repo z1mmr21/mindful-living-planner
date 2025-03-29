@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 interface StatCardProps {
   title: string;
   value: string | number;
-  change?: string;
+  change?: number;
   positive?: boolean;
   icon?: React.ReactNode;
   className?: string;
@@ -13,7 +13,7 @@ interface StatCardProps {
 export function StatCard({ 
   title, 
   value, 
-  change, 
+  change = 0, 
   positive = true, 
   icon, 
   className 
@@ -28,16 +28,14 @@ export function StatCard({
           <p className="text-sm font-medium text-gray-500">{title}</p>
           <h3 className="text-2xl font-bold mt-1">{value}</h3>
           
-          {change && (
-            <div className="flex items-center mt-2">
-              <div className={cn(
-                "text-xs font-medium px-2 py-0.5 rounded-full",
-                positive ? "bg-green-50 text-green-600" : "bg-red-50 text-red-600"
-              )}>
-                {positive ? '↑' : '↓'} {change}
-              </div>
+          <div className="flex items-center mt-2">
+            <div className={cn(
+              "text-xs font-medium px-2 py-0.5 rounded-full",
+              change > 50 ? "bg-green-50 text-green-600" : "bg-red-50 text-red-600"
+            )}>
+                {Number(change).toFixed(0)}% сьогодні
             </div>
-          )}
+          </div>
         </div>
         
         {icon && (
@@ -52,7 +50,7 @@ export function StatCard({
           "absolute bottom-0 left-0 h-1 transition-all", 
           positive ? "bg-green-500" : "bg-red-500"
         )} 
-        style={{ width: '40%' }} 
+        style={{ width: `${change}%` }} 
       />
     </div>
   );

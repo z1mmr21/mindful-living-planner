@@ -22,68 +22,9 @@ import { AuthContext } from '@/context/Auth/AuthProvider';
 import EventForm from '@/components/forms/EventForm';
 import axios from 'axios';
 
-// Sample data
-const days = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
-const monthDays = Array.from({ length: 35 }, (_, i) => i + 1 > 31 ? i + 1 - 31 : i + 1);
-
-const currentDay = new Date().getDate();
-const currentMonth = new Date().toLocaleString('uk-UA', { month: 'long' });
-const currentYear = new Date().getFullYear();
-
-// Event type definition
-interface Event {
-  id: number;
-  title: string;
-  time: string;
-  category: "work" | "fitness" | "health" | "personal";
-  description: string;
-  isCompleted: boolean;
-  date: Date;
-}
-
-// Sample events
-const sampleEvents = [
-  {
-    id: 1,
-    title: "Командна зустріч",
-    time: "9:00 - 10:00",
-    category: "work" as const,
-    description: "Щотижневе узгодження",
-    isCompleted: false,
-    date: new Date()
-  },
-  {
-    id: 2,
-    title: "Тренування в залі",
-    time: "12:30 - 13:30",
-    category: "fitness" as const,
-    description: "День кардіо",
-    isCompleted: false,
-    date: new Date()
-  },
-  {
-    id: 3,
-    title: "Прийом у лікаря",
-    time: "15:00 - 16:00",
-    category: "health" as const,
-    description: "Щорічний огляд",
-    isCompleted: false,
-    date: new Date()
-  },
-  {
-    id: 4,
-    title: "Сімейна вечеря",
-    time: "19:00 - 20:30",
-    category: "personal" as const,
-    description: "Вдома",
-    isCompleted: false,
-    date: new Date()
-  }
-];
-
 const Planner = () => {
-  const [events, setEvents] = useState<Event[]>(sampleEvents);
-  const [todayEvents, setTodayEvents] = useState([]);
+  const [events, setEvents] = useState([]);
+  const [nextDayEvents, setNextDayEvents] = useState([]);
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const [isSending, setIsSending] = useState(false);
@@ -91,93 +32,108 @@ const Planner = () => {
   
   const { user } = useContext(AuthContext);
 
-  // Fetch events for the selected date
+  const addHours = (dateString, hours) => {
+    const date = new Date(dateString);
+    date.setHours(date.getHours() + hours);
+    return date.toISOString().split('T')[1].split(':').slice(0, 2).join(':');
+  };
+
+  const addDays = (date, days) => {
+    const newDate = new Date(date);
+    newDate.setDate(newDate.getDate() + days);
+    return newDate;
+  };
+
   useEffect(() => {
     const fetchEvents = async () => {
       try {
         if (!user?.userId) return;
+        const editedDate = selectedDate;
         
+        editedDate.setHours(editedDate.getHours() + 2);
+
+        const datePart = editedDate.toISOString().split('T')[0];
+
         const response = await axios.get(
-          `${import.meta.env.VITE_API_URL}/api/Events?userId=${user.userId}&date=${selectedDate.toISOString()}`
+          `${import.meta.env.VITE_API_URL}/api/Events?userId=${user.userId}&date=${datePart}`
         );
-        // Process the events if your backend returns data
-        // setEvents(response.data);
+
+        setEvents(response.data);
+      } catch (error) {
+        console.error('Error fetching events:', error);
+      }
+    };
+
+    const fetchNextDayEvents = async () => {
+      try {
+        if (!user?.userId) return;
+        const nextDay = addDays(new Date(), 1);
+
+        const datePart = nextDay.toISOString().split('T')[0];
+
+        const response = await axios.get(
+          `${import.meta.env.VITE_API_URL}/api/Events?userId=${user.userId}&date=${datePart}`
+        );
+
+        setNextDayEvents(response.data);
       } catch (error) {
         console.error('Error fetching events:', error);
       }
     };
     
     fetchEvents();
+    fetchNextDayEvents();
   }, [user, selectedDate]);
 
   const toggleEventCompletion = (id: number) => {
-    setEvents(events.map(event => 
-      event.id === id ? { ...event, isCompleted: !event.isCompleted } : event
+
+    setEvents(events.map(event => {
+      if (event.id === id) {
+        axios.put(`${import.meta.env.VITE_API_URL}/api/Events/update-status/${event.id}?status=${!event.isCompleted}`);
+
+        return { ...event, isCompleted: !event.isCompleted }
+      }
+
+      return event
+    }
     ));
   };
 
-  const sendDateToServer = async () => {
-    try {
-      setIsSending(true);
-      
-      // Replace with your actual API endpoint
-      const apiUrl = `${import.meta.env.VITE_API_URL}/calendar/date`;
-      
-      const response = await fetch(apiUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          date: selectedDate,
-          events: events.filter(event => {
-            // Compare only year, month, and day
-            const eventDate = new Date(event.date);
-            return (
-              eventDate.getFullYear() === selectedDate.getFullYear() &&
-              eventDate.getMonth() === selectedDate.getMonth() &&
-              eventDate.getDate() === selectedDate.getDate()
-            );
-          })
-        }),
-      });
-      
-      if (!response.ok) {
-        throw new Error('Помилка при збереженні дати');
-      }
-      
-      toast({
-        title: "Успіх!",
-        description: `Дата ${format(selectedDate, "dd.MM.yyyy")} успішно збережена`,
-      });
-    } catch (error) {
-      console.error('Помилка при відправці дати:', error);
-      toast({
-        title: "Помилка",
-        description: 'Не вдалося відправити дату на сервер',
-        variant: "destructive"
-      });
-    } finally {
-      setIsSending(false);
-    }
-  };
 
   // Handle successful event creation
-  const handleEventCreated = () => {
+  const handleEventCreated = async() => {
     setIsEventModalOpen(false);
-    // Refetch events or update the list
-    // For simplicity in this demo, we'll just close the modal
+    try {
+      if (!user?.userId) return;
+      
+      const response = await axios.get(
+        `${import.meta.env.VITE_API_URL}/api/Events?userId=${user.userId}&date=${selectedDate.toISOString().split('T')[0]}`
+      );
+
+      setEvents(response.data);
+    } catch (error) {
+      console.error('Error fetching events:', error);
+    }
   };
 
   // Filter events by selected date
   const filteredEvents = events.filter(event => {
-    const eventDate = new Date(event.date);
+    const eventDate = new Date(event.startTime);
+
     return (
       eventDate.getFullYear() === selectedDate.getFullYear() &&
       eventDate.getMonth() === selectedDate.getMonth() &&
       eventDate.getDate() === selectedDate.getDate()
     );
   });
+
+  const handleDeleteEvent = async (id, e): Promise<void> => {
+    e.stopPropagation()
+
+    axios.delete(`${import.meta.env.VITE_API_URL}/api/Events/${id}`)
+
+    setEvents(events.filter(event => event.id !== id))
+  }
 
   return (
     <div className="animate-slide-up max-w-7xl mx-auto">
@@ -244,34 +200,18 @@ const Planner = () => {
             <div className="space-y-3">
               <div>
                 <h4 className="text-xs uppercase text-gray-500 font-medium mb-2">Завтра</h4>
-                <CalendarEvent 
-                  title="Зустріч з дизайну" 
-                  time="10:00" 
-                  category="work" 
-                  isCompleted={false}
-                />
-                <CalendarEvent 
-                  title="Заняття йогою" 
-                  time="18:00" 
-                  category="fitness" 
-                  isCompleted={false}
-                />
-              </div>
-              
-              <div>
-                <h4 className="text-xs uppercase text-gray-500 font-medium mb-2">Наступного тижня</h4>
-                <CalendarEvent 
-                  title="Стоматолог" 
-                  time="Пн 14:00" 
-                  category="health" 
-                  isCompleted={false}
-                />
-                <CalendarEvent 
-                  title="Тімбілдінг" 
-                  time="Ср 15:00" 
-                  category="work" 
-                  isCompleted={false}
-                />
+                {nextDayEvents.map(event => (
+                  <div key={event.id} className="flex items-start p-1">
+                    <CalendarEvent
+                      title={event.title}
+                      time={`${addHours(event.startTime, 4)}-${addHours(event.endTime, 4)}`}
+                      category={event.category}
+                      description={event.description}
+                      isCompleted={event.isCompleted}
+                      className="flex-1"
+                    />
+                  </div>
+                ))}
               </div>
             </div>
           </div>
@@ -299,13 +239,15 @@ const Planner = () => {
                   </button>
                   
                   <CalendarEvent
+                    shouldShowDelete
                     title={event.title}
-                    time={event.time}
+                    time={`${addHours(event.startTime, 4)}-${addHours(event.endTime, 4)}`}
                     category={event.category}
                     description={event.description}
                     isCompleted={event.isCompleted}
                     className="flex-1"
                     onClick={() => toggleEventCompletion(event.id)}
+                    onDelete={(e) => handleDeleteEvent(event.id, e)}
                   />
                 </div>
               ))}
@@ -314,13 +256,6 @@ const Planner = () => {
                 <div className="text-center py-12">
                   <CalendarIcon className="h-12 w-12 mx-auto text-gray-300 mb-3" />
                   <p className="text-gray-500 mb-3">На {format(selectedDate, "dd.MM.yyyy")} немає запланованих подій.</p>
-                  <button 
-                    className="inline-flex items-center px-4 py-2 bg-primary text-white rounded-lg"
-                    onClick={() => setIsEventModalOpen(true)}
-                  >
-                    <Plus className="mr-2 h-4 w-4" />
-                    Додати подію
-                  </button>
                 </div>
               )}
             </div>
