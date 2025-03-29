@@ -14,10 +14,12 @@ import {
 import { CalendarEvent } from '@/components/ui/calendar-event';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { AuthContext } from '@/context/Auth/AuthProvider';
+import EventForm from '@/components/forms/EventForm';
 import axios from 'axios';
 
 // Sample data
@@ -27,6 +29,17 @@ const monthDays = Array.from({ length: 35 }, (_, i) => i + 1 > 31 ? i + 1 - 31 :
 const currentDay = new Date().getDate();
 const currentMonth = new Date().toLocaleString('uk-UA', { month: 'long' });
 const currentYear = new Date().getFullYear();
+
+// Event type definition
+interface Event {
+  id: number;
+  title: string;
+  time: string;
+  category: "work" | "fitness" | "health" | "personal";
+  description: string;
+  isCompleted: boolean;
+  date: Date;
+}
 
 // Sample events
 const sampleEvents = [
@@ -69,18 +82,33 @@ const sampleEvents = [
 ];
 
 const Planner = () => {
-  const [events, setEvents] = useState(sampleEvents);
+  const [events, setEvents] = useState<Event[]>(sampleEvents);
   const [todayEvents, setTodayEvents] = useState([]);
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const [isSending, setIsSending] = useState(false);
-  console.log(`${selectedDate.toISOString()}`)
-  const { user } = useContext(AuthContext)
+  const [isEventModalOpen, setIsEventModalOpen] = useState(false);
+  
+  const { user } = useContext(AuthContext);
 
+  // Fetch events for the selected date
   useEffect(() => {
-    axios.get(`${import.meta.env.VITE_API_URL}/api/Events/user/${user.userId}`)
-    axios.get(`${import.meta.env.VITE_API_URL}/api/Events?userId=${user.userId}&date=${selectedDate.toISOString()}`)
-  }, [user, selectedDate])
+    const fetchEvents = async () => {
+      try {
+        if (!user?.userId) return;
+        
+        const response = await axios.get(
+          `${import.meta.env.VITE_API_URL}/api/Events?userId=${user.userId}&date=${selectedDate.toISOString()}`
+        );
+        // Process the events if your backend returns data
+        // setEvents(response.data);
+      } catch (error) {
+        console.error('Error fetching events:', error);
+      }
+    };
+    
+    fetchEvents();
+  }, [user, selectedDate]);
 
   const toggleEventCompletion = (id: number) => {
     setEvents(events.map(event => 
@@ -134,6 +162,13 @@ const Planner = () => {
     }
   };
 
+  // Handle successful event creation
+  const handleEventCreated = () => {
+    setIsEventModalOpen(false);
+    // Refetch events or update the list
+    // For simplicity in this demo, we'll just close the modal
+  };
+
   // Filter events by selected date
   const filteredEvents = events.filter(event => {
     const eventDate = new Date(event.date);
@@ -182,13 +217,22 @@ const Planner = () => {
             </PopoverContent>
           </Popover>
           
-          <Button 
-            variant="default" 
-            size="sm"
-          >
-            <Plus className="mr-2 h-4 w-4" />
-            <span>Нова подія</span>
-          </Button>
+          <Dialog open={isEventModalOpen} onOpenChange={setIsEventModalOpen}>
+            <DialogTrigger asChild>
+              <Button variant="default" size="sm">
+                <Plus className="mr-2 h-4 w-4" />
+                <span>Нова подія</span>
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[500px]">
+              <EventForm 
+                userId={user?.userId || 0}
+                selectedDate={selectedDate}
+                onSuccess={handleEventCreated}
+                onCancel={() => setIsEventModalOpen(false)}
+              />
+            </DialogContent>
+          </Dialog>
         </div>
       </div>
 
@@ -241,20 +285,6 @@ const Planner = () => {
                 <Clock className="h-5 w-5 mr-2 text-planner-600" />
                 Розклад на {format(selectedDate, "dd.MM.yyyy")}
               </h2>
-              
-              {/* <div className="flex items-center space-x-2">
-                <div className="bg-gray-100 p-0.5 rounded-md flex">
-                  <button className="px-3 py-1 text-sm bg-white shadow-sm rounded-md">
-                    День
-                  </button>
-                  <button className="px-3 py-1 text-sm text-gray-600 hover:text-gray-800">
-                    Тиждень
-                  </button>
-                  <button className="px-3 py-1 text-sm text-gray-600 hover:text-gray-800">
-                    Місяць
-                  </button>
-                </div>
-              </div> */}
             </div>
             
             {/* Events List */}
@@ -284,44 +314,16 @@ const Planner = () => {
                 <div className="text-center py-12">
                   <CalendarIcon className="h-12 w-12 mx-auto text-gray-300 mb-3" />
                   <p className="text-gray-500 mb-3">На {format(selectedDate, "dd.MM.yyyy")} немає запланованих подій.</p>
-                  <button className="inline-flex items-center px-4 py-2 bg-primary text-white rounded-lg">
+                  <button 
+                    className="inline-flex items-center px-4 py-2 bg-primary text-white rounded-lg"
+                    onClick={() => setIsEventModalOpen(true)}
+                  >
                     <Plus className="mr-2 h-4 w-4" />
                     Додати подію
                   </button>
                 </div>
               )}
             </div>
-            
-            {/* Time Slots */}
-            {/* <div className="mt-8 space-y-0">
-              <h3 className="font-medium mb-4 text-gray-700">Часові блоки</h3>
-              
-              {Array.from({ length: 8 }, (_, i) => i + 9).map(hour => {
-                // Check if there is an event at this hour
-                const hourEvents = filteredEvents.filter(event => {
-                  const startHour = parseInt(event.time.split(':')[0]);
-                  return startHour === hour || (hour === 12 && startHour === 12);
-                });
-                
-                return (
-                  <div key={hour} className="flex items-center py-3 border-t border-gray-100">
-                    <div className="w-16 text-sm text-gray-500">
-                      {hour === 12 ? 12 : hour % 12}:00 {hour < 12 ? "AM" : "PM"}
-                    </div>
-                    <div className={`flex-1 min-h-[40px] rounded-md ${hourEvents.length > 0 ? '' : 'bg-gray-50'}`}>
-                      {hourEvents.map(event => (
-                        <div 
-                          key={event.id}
-                          className="text-xs px-2 py-1 ml-2 rounded bg-opacity-20 overflow-hidden"
-                        >
-                          {event.title}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
-            </div> */}
           </div>
         </div>
       </div>
