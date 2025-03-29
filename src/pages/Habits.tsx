@@ -47,6 +47,12 @@ const Habits = () => {
       habit.id === id ? { ...habit, executions: [...habit.executions, { status }] } : habit
     ));
   };
+  const handleDeleteHabit = (id: number) => {
+    axios.delete(`${import.meta.env.VITE_API_URL}/api/Habit/delete/${id}`);
+
+    setHabits(habits.filter(habit => habit.id !== id));
+    setTotalHabitsCounter(oldCounter => oldCounter - 1)
+  };
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -81,12 +87,11 @@ const Habits = () => {
         });
         setOpenNewHabitDialog(false);
         form.reset();
-        
-        if (filter !== 'all') {
-          fetchDataByFilter().then(setHabits);
-        } else {
-          fetchData().then(setHabits);
-        }
+
+        fetchData().then(data => {
+          setHabits(data);
+          setTotalHabitsCounter(data.length);
+        });
       }
     } catch (error) {
       toast({
@@ -117,18 +122,6 @@ const Habits = () => {
     });
   }, [filter, setHabits, user]);
 
-  const fetchDataByFilter = async () => {
-    try {
-      const result = await axios.get(`${import.meta.env.VITE_API_URL}/api/Habit/user/${user.userId}/status/${States[filter]}`);
-      
-      const data = result.data || []
-
-      return data;
-    } catch {
-      return [];
-    }
-  };
-  
   const fetchData = async () => {
     try {
       const result = await axios.get(`${import.meta.env.VITE_API_URL}/api/Habit/user/${user.userId}`);
@@ -243,6 +236,7 @@ const Habits = () => {
         {filteredHabits.map(habit => (
           <HabitCard
             key={habit.id}
+            id={habit.id}
             title={habit.title}
             description={habit.description}
             streak={habit.streak}
@@ -250,6 +244,7 @@ const Habits = () => {
             frequencyType={habit.frequencyType}
             status={habit.executions[habit.executions.length - 1].status}
             onStatusChange={(status) => handleHabitStatusChange(habit.id, status)}
+            onDelete={() => handleDeleteHabit(habit.id)}
           />
         ))}
       </div>
