@@ -16,7 +16,6 @@ import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { toast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { AuthContext } from '@/context/Auth/AuthProvider';
 import EventForm from '@/components/forms/EventForm';
@@ -27,7 +26,6 @@ const Planner = () => {
   const [nextDayEvents, setNextDayEvents] = useState([]);
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
-  const [isSending, setIsSending] = useState(false);
   const [isEventModalOpen, setIsEventModalOpen] = useState(false);
   
   const { user } = useContext(AuthContext);
@@ -45,17 +43,15 @@ const Planner = () => {
   };
 
   useEffect(() => {
-    const fetchEvents = async () => {
+    const fetchEvents = async (selectedDate) => {
       try {
         if (!user?.userId) return;
-        const editedDate = selectedDate;
-        
-        editedDate.setHours(editedDate.getHours() + 2);
+        const editedDate = new Date(selectedDate);
 
-        const datePart = editedDate.toISOString().split('T')[0];
+        editedDate.setUTCHours(editedDate.getUTCHours() + 2);
 
         const response = await axios.get(
-          `${import.meta.env.VITE_API_URL}/api/Events?userId=${user.userId}&date=${datePart}`
+          `${import.meta.env.VITE_API_URL}/api/Events?userId=${user.userId}&date=${format(selectedDate, "yyyy-MM-dd")}`
         );
 
         setEvents(response.data);
@@ -81,7 +77,7 @@ const Planner = () => {
       }
     };
     
-    fetchEvents();
+    fetchEvents(selectedDate);
     fetchNextDayEvents();
   }, [user, selectedDate]);
 
@@ -106,9 +102,14 @@ const Planner = () => {
     try {
       if (!user?.userId) return;
       
+      const editedDate = new Date(selectedDate);
+
+      editedDate.setUTCHours(editedDate.getUTCHours() + 2);
+
       const response = await axios.get(
-        `${import.meta.env.VITE_API_URL}/api/Events?userId=${user.userId}&date=${selectedDate.toISOString().split('T')[0]}`
+        `${import.meta.env.VITE_API_URL}/api/Events?userId=${user.userId}&date=${format(selectedDate, "yyyy-MM-dd")}`
       );
+
 
       setEvents(response.data);
     } catch (error) {
@@ -119,7 +120,7 @@ const Planner = () => {
   // Filter events by selected date
   const filteredEvents = events.filter(event => {
     const eventDate = new Date(event.startTime);
-
+    
     return (
       eventDate.getFullYear() === selectedDate.getFullYear() &&
       eventDate.getMonth() === selectedDate.getMonth() &&
@@ -204,7 +205,7 @@ const Planner = () => {
                   <div key={event.id} className="flex items-start p-1">
                     <CalendarEvent
                       title={event.title}
-                      time={`${addHours(event.startTime, 4)}-${addHours(event.endTime, 4)}`}
+                      time={`${addHours(event.startTime, 6)}-${addHours(event.endTime, 6)}`}
                       category={event.category}
                       description={event.description}
                       isCompleted={event.isCompleted}
@@ -241,7 +242,7 @@ const Planner = () => {
                   <CalendarEvent
                     shouldShowDelete
                     title={event.title}
-                    time={`${addHours(event.startTime, 4)}-${addHours(event.endTime, 4)}`}
+                    time={`${addHours(event.startTime, 6)}-${addHours(event.endTime, 6)}`}
                     category={event.category}
                     description={event.description}
                     isCompleted={event.isCompleted}

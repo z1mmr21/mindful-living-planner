@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { 
   Utensils, 
   Plus, 
@@ -12,8 +12,24 @@ import {
 } from 'lucide-react';
 import { ProgressCard } from '@/components/ui/progress-card';
 import { FoodItem } from '@/components/ui/food-item';
+import { AuthContext } from '@/context/Auth/AuthProvider';
 
-// Sample food database
+
+const FitnessGoal = {
+  '0': -0.15,     // Дефицит калорий (-15%)
+  '1': 0,     // Поддержание веса (0%)
+  '2': 0.15,      // Избыток калорий (+15%)
+  '3': 0.2,      // Активный набор мышц (+20%)
+  '4': 0.05   // Лёгкий профицит (+5%)
+};
+
+const ACTIVITY_COEFFICIENT = {
+  '0': 1.2,
+  '1': 1.375,
+  '2': 1.55,
+  '3': 1.725,
+  '4': 1.9
+}
 const sampleFoods = [
   {
     id: 1,
@@ -74,8 +90,931 @@ const sampleFoods = [
     fat: 49.4,
     serving: "100г",
     category: "fat"
-  }
+  },
+  {
+    id: 7,
+    name: "Лосось на грилі",
+    calories: 206,
+    protein: 22,
+    carbs: 0,
+    fat: 13,
+    serving: "100г",
+    category: "protein"
+  },
+  {
+    id: 8,
+    name: "Картопля",
+    calories: 77,
+    protein: 2,
+    carbs: 17,
+    fat: 0.1,
+    serving: "100г",
+    category: "carbs"
+  },
+  {
+    id: 9,
+    name: "Оливкова олія",
+    calories: 884,
+    protein: 0,
+    carbs: 0,
+    fat: 100,
+    serving: "100г",
+    category: "fat"
+  },
+  {
+    id: 10,
+    name: "Яйце варене",
+    calories: 155,
+    protein: 13,
+    carbs: 1.1,
+    fat: 11,
+    serving: "100г",
+    category: "protein"
+  },
+  {
+    id: 11,
+    name: "Гречка",
+    calories: 343,
+    protein: 13.3,
+    carbs: 72.9,
+    fat: 3.4,
+    serving: "100г",
+    category: "carbs"
+  },
+  {
+    id: 12,
+    name: "Кешью",
+    calories: 553,
+    protein: 18.2,
+    carbs: 30.2,
+    fat: 43.9,
+    serving: "100г",
+    category: "fat"
+  },
+  {
+    id: 13,
+    name: "Творог",
+    calories: 98,
+    protein: 11,
+    carbs: 3.4,
+    fat: 4.3,
+    serving: "100г",
+    category: "protein"
+  },
+  {
+    id: 14,
+    name: "Пшоно",
+    calories: 378,
+    protein: 11,
+    carbs: 73,
+    fat: 4.2,
+    serving: "100г",
+    category: "carbs"
+  },
+  {
+    id: 15,
+    name: "Грецкі горіхи",
+    calories: 654,
+    protein: 15.2,
+    carbs: 13.7,
+    fat: 65.2,
+    serving: "100г",
+    category: "fat"
+  },
+  {
+    id: 16,
+    name: "Курячі яйця",
+    calories: 155,
+    protein: 13,
+    carbs: 1.1,
+    fat: 11,
+    serving: "100г",
+    category: "protein"
+  },
+  {
+    id: 17,
+    name: "Червона квасоля",
+    calories: 127,
+    protein: 8.7,
+    carbs: 22.8,
+    fat: 0.5,
+    serving: "100г",
+    category: "carbs"
+  },
+  {
+    id: 18,
+    name: "Сир Фета",
+    calories: 264,
+    protein: 14.2,
+    carbs: 4.1,
+    fat: 21.3,
+    serving: "100г",
+    category: "fat"
+  },
+  {
+    id: 19,
+    name: "Тунець консервований",
+    calories: 132,
+    protein: 28,
+    carbs: 0,
+    fat: 1,
+    serving: "100г",
+    category: "protein"
+  },
+  {
+    id: 20,
+    name: "Квасоля",
+    calories: 127,
+    protein: 8.7,
+    carbs: 22.8,
+    fat: 0.5,
+    serving: "100г",
+    category: "carbs"
+  },
+  {
+    id: 21,
+    name: "Кокосове молоко",
+    calories: 230,
+    protein: 2.3,
+    carbs: 6.9,
+    fat: 24,
+    serving: "100г",
+    category: "fat"
+  },
+  {
+    id: 22,
+    name: "Сир Чеддер",
+    calories: 402,
+    protein: 25,
+    carbs: 1.3,
+    fat: 33,
+    serving: "100г",
+    category: "fat"
+  },
+  {
+    id: 23,
+    name: "Салат Романо",
+    calories: 17,
+    protein: 1.2,
+    carbs: 3.3,
+    fat: 0.2,
+    serving: "100г",
+    category: "carbs"
+  },
+  {
+    id: 24,
+    name: "Курячі стегенця",
+    calories: 239,
+    protein: 26,
+    carbs: 0,
+    fat: 14,
+    serving: "100г",
+    category: "protein"
+  },
+  {
+    id: 25,
+    name: "Гречані млинці",
+    calories: 200,
+    protein: 6,
+    carbs: 36,
+    fat: 4,
+    serving: "100г",
+    category: "carbs"
+  },
+  {
+    id: 26,
+    name: "Фісташки",
+    calories: 562,
+    protein: 20.6,
+    carbs: 28,
+    fat: 45.3,
+    serving: "100г",
+    category: "fat"
+  },
+  {
+    id: 27,
+    name: "Тофу",
+    calories: 144,
+    protein: 15.7,
+    carbs: 3.9,
+    fat: 8,
+    serving: "100г",
+    category: "protein"
+  },
+  {
+    id: 28,
+    name: "Кукурудзяні пластівці",
+    calories: 357,
+    protein: 7.5,
+    carbs: 84.5,
+    fat: 1.5,
+    serving: "100г",
+    category: "carbs"
+  },
+  {
+    id: 29,
+    name: "Масло арахісове",
+    calories: 588,
+    protein: 25,
+    carbs: 20,
+    fat: 50,
+    serving: "100г",
+    category: "fat"
+  },
+  {
+    id: 30,
+    name: "Сир Моцарела",
+    calories: 280,
+    protein: 28,
+    carbs: 3.1,
+    fat: 17,
+    serving: "100г",
+    category: "fat"
+  },
+  {
+    id: 31,
+    name: "Броколі",
+    calories: 34,
+    protein: 2.8,
+    carbs: 6.6,
+    fat: 0.4,
+    serving: "100г",
+    category: "carbs"
+  },
+  {
+    id: 32,
+    name: "Курячі нагетси",
+    calories: 296,
+    protein: 15,
+    carbs: 20,
+    fat: 17,
+    serving: "100г",
+    category: "protein"
+  },
+  {
+    id: 33,
+    name: "Сочевиця",
+    calories: 116,
+    protein: 9,
+    carbs: 20,
+    fat: 0.4,
+    serving: "100г",
+    category: "carbs"
+  },
+  {
+    id: 34,
+    name: "Кабачки",
+    calories: 17,
+    protein: 1.2,
+    carbs: 3.1,
+    fat: 0.2,
+    serving: "100г",
+    category: "carbs"
+  },
+  {
+    id: 35,
+    name: "Сир Брі",
+    calories: 334,
+    protein: 21,
+    carbs: 0.5,
+    fat: 27,
+    serving: "100г",
+    category: "fat"
+  },
+  {
+    id: 37,
+    name: "Чіа насіння",
+    calories: 486,
+    protein: 16.5,
+    carbs: 42.1,
+    fat: 30.7,
+    serving: "100г",
+    category: "fat"
+  },
+  {
+    id: 38,
+    name: "Спагетті",
+    calories: 158,
+    protein: 5.8,
+    carbs: 31.5,
+    fat: 0.9,
+    serving: "100г",
+    category: "carbs"
+  },
+  {
+    id: 39,
+    name: "Курячі крильця",
+    calories: 203,
+    protein: 30,
+    carbs: 0,
+    fat: 10,
+    serving: "100г",
+    category: "protein"
+  },
+  {
+    id: 40,
+    name: "Гречані макарони",
+    calories: 343,
+    protein: 13,
+    carbs: 72,
+    fat: 3.4,
+    serving: "100г",
+    category: "carbs"
+  },
+  {
+    id: 41,
+    name: "Масло оливкове",
+    calories: 884,
+    protein: 0,
+    carbs: 0,
+    fat: 100,
+    serving: "100г",
+    category: "fat"
+  },
+  {
+    id: 42,
+    name: "Квасоля чорна",
+    calories: 132,
+    protein: 8.9,
+    carbs: 23.7,
+    fat: 0.5,
+    serving: "100г",
+    category: "carbs"
+  },
+  {
+    id: 43,
+    name: "Сир Пармезан",
+    calories: 431,
+    protein: 38,
+    carbs: 4.1,
+    fat: 29,
+    serving: "100г",
+    category: "fat"
+  },
+  {
+    id: 44,
+    name: "Томати",
+    calories: 18,
+    protein: 0.9,
+    carbs: 3.9,
+    fat: 0.2,
+    serving: "100г",
+    category: "carbs"
+  },
+  {
+    id: 45,
+    name: "Курячі сосиски",
+    calories: 250,
+    protein: 12,
+    carbs: 2,
+    fat: 22,
+    serving: "100г",
+    category: "protein"
+  },
+  {
+    id: 46,
+    name: "Салат Айсберг",
+    calories: 14,
+    protein: 0.5,
+    carbs: 2.9,
+    fat: 0.1,
+    serving: "100г",
+    category: "carbs"
+  },
+  {
+    id: 47,
+    name: "Масло кокосове",
+    calories: 892,
+    protein: 0,
+    carbs: 0,
+    fat: 100,
+    serving: "100г",
+    category: "fat"
+  },
+  {
+    id: 48,
+    name: "Курячі котлети",
+    calories: 250,
+    protein: 20,
+    carbs: 10,
+    fat: 15,
+    serving: "100г",
+    category: "protein"
+  },
+  {
+    id: 49,
+    name: "Перець болгарський",
+    calories: 20,
+    protein: 0.9,
+    carbs: 4.7,
+    fat: 0.2,
+    serving: "100г",
+    category: "carbs"
+  },
+  {
+    id: 50,
+    name: "Сир Рікотта",
+    calories: 174,
+    protein: 11.1,
+    carbs: 3.4,
+    fat: 13,
+    serving: "100г",
+    category: "fat"
+  },
+  {
+    id: 51,
+    name: "Квашена капуста",
+    calories: 19,
+    protein: 1.3,
+    carbs: 4.3,
+    fat: 0.1,
+    serving: "100г",
+    category: "carbs"
+  },
+  {
+    id: 52,
+    name: "Курячі стейки",
+    calories: 165,
+    protein: 31,
+    carbs: 0,
+    fat: 3.6,
+    serving: "100г",
+    category: "protein"
+  },
+  {
+    id: 53,
+    name: "Гречка варена",
+    calories: 92,
+    protein: 3.4,
+    carbs: 19.9,
+    fat: 0.4,
+    serving: "100г",
+    category: "carbs"
+  },
+  {
+    id: 54,
+    name: "Масло мигдальне",
+    calories: 614,
+    protein: 21,
+    carbs: 21,
+    fat: 55,
+    serving: "100г",
+    category: "fat"
+  },
+  {
+    id: 55,
+    name: "Курячі нагетси",
+    calories: 296,
+    protein: 15,
+    carbs: 20,
+    fat: 17,
+    serving: "100г",
+    category: "protein"
+  },
+  {
+    id: 56,
+    name: "Солодка картопля",
+    calories: 86,
+    protein: 1.6,
+    carbs: 20.1,
+    fat: 0.1,
+    serving: "100г",
+    category: "carbs"
+  },
+  {
+    id: 57,
+    name: "Сир Коттедж",
+    calories: 98,
+    protein: 11,
+    carbs: 3.4,
+    fat: 4.3,
+    serving: "100г",
+    category: "protein"
+  },
+  {
+    id: 58,
+    name: "Кокосова стружка",
+    calories: 660,
+    protein: 6.9,
+    carbs: 24.0,
+    fat: 65.0,
+    serving: "100г",
+    category: "fat"
+  },
+  {
+    id: 59,
+    name: "Червоний рис",
+    calories: 111,
+    protein: 2.6,
+    carbs: 23.5,
+    fat: 0.9,
+    serving: "100г",
+    category: "carbs"
+  },
+  {
+    id: 60,
+    name: "Курячі фрикадельки",
+    calories: 250,
+    protein: 20,
+    carbs: 10,
+    fat: 15,
+    serving: "100г",
+    category: "protein"
+  },
+  {
+    id: 61,
+    name: "Салат з тунцем",
+    calories: 200,
+    protein: 25,
+    carbs: 5,
+    fat: 10,
+    serving: "100г",
+    category: "protein"
+  },
+  {
+    id: 62,
+    name: "Квасоля червона",
+    calories: 127,
+    protein: 8.7,
+    carbs: 22.8,
+    fat: 0.5,
+    serving: "100г",
+    category: "carbs"
+  },
+  {
+    id: 63,
+    name: "Сир Гауда",
+    calories: 356,
+    protein: 25,
+    carbs: 2.2,
+    fat: 27,
+    serving: "100г",
+    category: "fat"
+  },
+  {
+    id: 64,
+    name: "Буряк",
+    calories: 43,
+    protein: 1.6,
+    carbs: 9.6,
+    fat: 0.2,
+    serving: "100г",
+    category: "carbs"
+  },
+  {
+    id: 65,
+    name: "Курячі стегенця запечені",
+    calories: 250,
+    protein: 25,
+    carbs: 0,
+    fat: 15,
+    serving: "100г",
+    category: "protein"
+  },
+  {
+    id: 66,
+    name: "Сочевиця варена",
+    calories: 116,
+    protein: 9,
+    carbs: 20,
+    fat: 0.4,
+    serving: "100г",
+    category: "carbs"
+  },
+  {
+    id: 67,
+    name: "Масло насіння соняшника",
+    calories: 884,
+    protein: 0,
+    carbs: 0,
+    fat: 100,
+    serving: "100г",
+    category: "fat"
+  },
+  {
+    id: 68,
+    name: "Кабачки запечені",
+    calories: 20,
+    protein: 1.2,
+    carbs: 3.1,
+    fat: 0.2,
+    serving: "100г",
+    category: "carbs"
+  },
+  {
+    id: 69,
+    name: "Сир Фета запечений",
+    calories: 264,
+    protein: 14.2,
+    carbs: 4.1,
+    fat: 21.3,
+    serving: "100г",
+    category: "fat"
+  },
+  {
+    id: 70,
+    name: "Курячі рулети",
+    calories: 220,
+    protein: 30,
+    carbs: 5,
+    fat: 10,
+    serving: "100г",
+    category: "protein"
+  },
+  {
+    id: 71,
+    name: "Гречка з овочами",
+    calories: 150,
+    protein: 5,
+    carbs: 30,
+    fat: 2,
+    serving: "100г",
+    category: "carbs"
+  },
+  {
+    id: 72,
+    name: "Масло какао",
+    calories: 884,
+    protein: 0,
+    carbs: 0,
+    fat: 100,
+    serving: "100г",
+    category: "fat"
+  },
+  {
+    id: 73,
+    name: "Квасоля біла",
+    calories: 127,
+    protein: 8.7,
+    carbs: 22.8,
+    fat: 0.5,
+    serving: "100г",
+    category: "carbs"
+  },
+  {
+    id: 74,
+    name: "Сир Козиний",
+    calories: 264,
+    protein: 18,
+    carbs: 0.1,
+    fat: 21,
+    serving: "100г",
+    category: "fat"
+  },
+  {
+    id: 75,
+    name: "Курячі шашлики",
+    calories: 250,
+    protein: 30,
+    carbs: 0,
+    fat: 15,
+    serving: "100г",
+    category: "protein"
+  },
+  {
+    id: 76,
+    name: "Картопля фрі",
+    calories: 365,
+    protein: 3.4,
+    carbs: 63,
+    fat: 17,
+    serving: "100г",
+    category: "carbs"
+  },
+  {
+    id: 77,
+    name: "Масло грецького горіха",
+    calories: 650,
+    protein: 15,
+    carbs: 20,
+    fat: 60,
+    serving: "100г",
+    category: "fat"
+  },
+  {
+    id: 78,
+    name: "Курячі тефтелі",
+    calories: 220,
+    protein: 20,
+    carbs: 10,
+    fat: 12,
+    serving: "100г",
+    category: "protein"
+  },
+  {
+    id: 79,
+    name: "Рис басматі",
+    calories: 130,
+    protein: 2.5,
+    carbs: 28,
+    fat: 0.3,
+    serving: "100г",
+    category: "carbs"
+  },
+  {
+    id: 80,
+    name: "Масло авокадо",
+    calories: 884,
+    protein: 0,
+    carbs: 0,
+    fat: 100,
+    serving: "100г",
+    category: "fat"
+  },
+  {
+    id: 81,
+    name: "Курячі нагетси запечені",
+    calories: 250,
+    protein: 15,
+    carbs: 20,
+    fat: 10,
+    serving: "100г",
+    category: "protein"
+  },
+  {
+    id: 82,
+    name: "Квасоля зелена",
+    calories: 31,
+    protein: 2.4,
+    carbs: 7,
+    fat: 0.2,
+    serving: "100г",
+    category: "carbs"
+  },
+  {
+    id: 83,
+    name: "Сир Маскарпоне",
+    calories: 429,
+    protein: 4.3,
+    carbs: 4.1,
+    fat: 43,
+    serving: "100г",
+    category: "fat"
+  },
+  {
+    id: 84,
+    name: "Курячі стейки на грилі",
+    calories: 200,
+    protein: 30,
+    carbs: 0,
+    fat: 8,
+    serving: "100г",
+    category: "protein"
+  },
+  {
+    id: 85,
+    name: "Пшениця",
+    calories: 340,
+    protein: 13,
+    carbs: 72,
+    fat: 2,
+    serving: "100г",
+    category: "carbs"
+  },
+  {
+    id: 86,
+    name: "Масло з насіння гарбуза",
+    calories: 900,
+    protein: 0,
+    carbs: 0,
+    fat: 100,
+    serving: "100г",
+    category: "fat"
+  },
+  {
+    id: 87,
+    name: "Курячі філе запечені",
+    calories: 165,
+    protein: 31,
+    carbs: 0,
+    fat: 3.6,
+    serving: "100г",
+    category: "protein"
+  },
+  {
+    id: 88,
+    name: "Картопля запечена",
+    calories: 93,
+    protein: 2.5,
+    carbs: 21,
+    fat: 0.1,
+    serving: "100г",
+    category: "carbs"
+  },
+  {
+    id: 89,
+    name: "Масло з насіння льону",
+    calories: 884,
+    protein: 0,
+    carbs: 0,
+    fat: 100,
+    serving: "100г",
+    category: "fat"
+  },
+  {
+    id: 90,
+    name: "Курячі стегенця в соусі",
+    calories: 250,
+    protein: 25,
+    carbs: 5,
+    fat: 15,
+    serving: "100г",
+    category: "protein"
+  },
+  {
+    id: 91,
+    name: "Квасоля червона варена",
+    calories: 127,
+    protein: 8.7,
+    carbs: 22.8,
+    fat: 0.5,
+    serving: "100г",
+    category: "carbs"
+  },
+  {
+    id: 92,
+    name: "Сир Бри з горіхами",
+    calories: 350,
+    protein: 20,
+    carbs: 1,
+    fat: 30,
+    serving: "100г",
+    category: "fat"
+  },
+  {
+    id: 93,
+    name: "Курячі котлети на пару",
+    calories: 180,
+    protein: 25,
+    carbs: 5,
+    fat: 7,
+    serving: "100г",
+    category: "protein"
+  },
+  {
+    id: 94,
+    name: "Рис дикий",
+    calories: 101,
+    protein: 4.3,
+    carbs: 21.3,
+    fat: 0.3,
+    serving: "100г",
+    category: "carbs"
+  },
+  {
+    id: 95,
+    name: "Масло з оливок",
+    calories: 884,
+    protein: 0,
+    carbs: 0,
+    fat: 100,
+    serving: "100г",
+    category: "fat"
+  },
+  {
+    id: 96,
+    name: "Курячі нагетси з овочами",
+    calories: 270,
+    protein: 18,
+    carbs: 25,
+    fat: 12,
+    serving: "100г",
+    category: "protein"
+  },
 ];
+
+function calculateKBJU(weight, height, age, activityLevel, goal) {
+  const BMR = 10 * weight + 6.25 * height - 5 * age + 5;
+  let TDEE = BMR * ACTIVITY_COEFFICIENT[activityLevel];
+
+  // Коррекция калорий в зависимости от цели
+  TDEE += TDEE * FitnessGoal[goal];
+
+  // Белки (1.6–2 г на кг веса)
+  const proteinMin = 1.6 * weight;
+  const proteinMax = 2.0 * weight;
+  const proteinCaloriesMin = proteinMin * 4;
+  const proteinCaloriesMax = proteinMax * 4;
+
+  // Жиры (20–25% от TDEE)
+  const fatMin = (0.2 * TDEE) / 9;
+  const fatMax = (0.25 * TDEE) / 9;
+  const fatCaloriesMin = fatMin * 9;
+  const fatCaloriesMax = fatMax * 9;
+
+  // Углеводы = оставшиеся калории
+  const carbsCaloriesMin = TDEE - (proteinCaloriesMax + fatCaloriesMax);
+  const carbsCaloriesMax = TDEE - (proteinCaloriesMin + fatCaloriesMin);
+  const carbsMin = carbsCaloriesMin / 4;
+  const carbsMax = carbsCaloriesMax / 4;
+
+  return {
+    calories: Math.round(TDEE),
+    protein: [Math.round(proteinMin), Math.round(proteinMax)],
+    fats: [Math.round(fatMin), Math.round(fatMax)],
+    carbs: [Math.round(carbsMin), Math.round(carbsMax)]
+  };
+}
 
 const Nutrition = () => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -89,8 +1028,11 @@ const Nutrition = () => {
     const matchesCategory = activeTab === "all" || food.category === activeTab;
     return matchesSearch && matchesCategory;
   });
-  
-  // Calculate nutrition totals
+
+  const { user } = useContext(AuthContext)
+
+  const KBJU = calculateKBJU(user.weight, user.height, user.dateOfBirth, user.activityLevel, user.fitnessGoal)
+
   const calculateTotals = () => {
     return dailyLog.reduce((totals, item) => {
       totals.calories += item.food.calories * item.amount;
@@ -118,13 +1060,6 @@ const Nutrition = () => {
           <h1 className="text-3xl font-bold">Відстеження харчування</h1>
           <p className="text-gray-600 mt-1">Відстежуйте ваші прийоми їжі та харчування</p>
         </div>
-        
-        <div className="mt-4 sm:mt-0 flex space-x-3">
-          <button className="bg-primary text-white px-4 py-2 rounded-lg flex items-center hover:bg-primary/90 transition-colors">
-            <Plus className="mr-2 h-4 w-4" />
-            <span>Додати власну їжу</span>
-          </button>
-        </div>
       </div>
 
       {/* Nutrition Summary */}
@@ -132,7 +1067,7 @@ const Nutrition = () => {
         <ProgressCard 
           title="Калорії" 
           value={Math.round(totals.calories)} 
-          target={2000} 
+          target={KBJU.calories} 
           unit="ккал" 
           color="nutrition" 
           icon={<Utensils className="h-5 w-5" />}
@@ -140,7 +1075,7 @@ const Nutrition = () => {
         <ProgressCard 
           title="Білки" 
           value={Math.round(totals.protein)} 
-          target={120} 
+          target={KBJU.protein[0]} 
           unit="г" 
           color="health" 
           icon={<Beef className="h-5 w-5" />}
@@ -148,7 +1083,7 @@ const Nutrition = () => {
         <ProgressCard 
           title="Вуглеводи" 
           value={Math.round(totals.carbs)} 
-          target={250} 
+          target={KBJU.carbs[0]} 
           unit="г" 
           color="planner" 
           icon={<Apple className="h-5 w-5" />}
@@ -156,7 +1091,7 @@ const Nutrition = () => {
         <ProgressCard 
           title="Жири" 
           value={Math.round(totals.fat)} 
-          target={65} 
+          target={KBJU.fats[0]} 
           unit="г" 
           color="habits" 
           icon={<Pizza className="h-5 w-5" />}
@@ -262,8 +1197,15 @@ const Nutrition = () => {
           
           <div className="glass rounded-xl p-5">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="font-medium">Прийоми їжі</h3>
-              <button className="text-sm text-primary hover:underline">Очистити все</button>
+              <h3 className="font-medium">Прийом їжі</h3>
+              <button 
+                className="text-sm text-primary hover:underline"
+                onClick={() => {
+                  setDailyLog([]);
+                }}
+              >
+                Очистити все
+              </button>
             </div>
             
             {dailyLog.length > 0 ? (
@@ -309,13 +1251,6 @@ const Nutrition = () => {
                 <p className="text-sm text-gray-400 mt-1">Додайте продукти з бази даних, щоб почати відстеження.</p>
               </div>
             )}
-            
-            <div className="mt-6">
-              <button className="w-full py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-gray-700 text-sm transition-colors flex items-center justify-center">
-                <span>Переглянути історію прийомів їжі</span>
-                <ArrowRight className="ml-2 h-4 w-4" />
-              </button>
-            </div>
           </div>
           
           <div className="glass rounded-xl p-5 mt-6">
@@ -324,25 +1259,25 @@ const Nutrition = () => {
             <div className="space-y-3">
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-600">Щоденні калорії</span>
-                <span className="text-sm font-medium">2,000 ккал</span>
+                <span className="text-sm font-medium">{KBJU.calories} ккал</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-600">Білки</span>
-                <span className="text-sm font-medium">120г (24%)</span>
+                <span className="text-sm font-medium">{KBJU.protein[0]}г - {KBJU.protein[1]}г</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-600">Вуглеводи</span>
-                <span className="text-sm font-medium">250г (50%)</span>
+                <span className="text-sm font-medium">{KBJU.carbs[0]}г - {KBJU.carbs[1]}г</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-600">Жири</span>
-                <span className="text-sm font-medium">65г (26%)</span>
+                <span className="text-sm font-medium">{KBJU.fats[0]}г - {KBJU.fats[1]}г</span>
               </div>
               
               <div className="pt-3 mt-2 border-t border-gray-100">
-                <button className="text-primary text-sm hover:underline">
+                <a href='/profile' className="text-primary text-sm hover:underline">
                   Налаштувати цілі харчування
-                </button>
+                </a>
               </div>
             </div>
           </div>
