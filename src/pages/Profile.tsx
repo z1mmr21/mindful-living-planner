@@ -17,26 +17,26 @@ import { AuthContext } from '@/context/Auth/AuthProvider';
 import axios from 'axios';
 
 enum FitnessGoal {
-  'Lose weight',
-  'Maintain weight',
-  'Gain weight',
-  'Build muscle',
-  'Improve fitness',
+  'Скинути вагу',
+  'Підтримувати вагу',
+  'Набрати вагу',
+  'Побудувати м\'язи',
+  'Поліпшити фізичну форму',
 }
 
 enum ActivityLevel {
-  'Sedentary',
-  'Light',
-  'Moderate',
-  'Active',
-  'Very active',
+  'Сидяча',
+  'Легка',
+  'Середня',
+  'Активна',
+  'Дуже активна',
 }
 
 enum Gender {
-  "Male",
-  "Female",
-  "Other",
-  "Prefer not to say"
+  "Чоловіча",
+  "Жіноча",
+  "Інше",
+  "Краще не говорити"
 }
 
 
@@ -102,8 +102,8 @@ const Profile = () => {
     <div className="animate-slide-up">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8">
         <div>
-          <h1 className="text-3xl font-bold">Your Profile</h1>
-          <p className="text-gray-600 mt-1">Manage your personal information</p>
+          <h1 className="text-3xl font-bold">Ваш профіль</h1>
+          <p className="text-gray-600 mt-1">Керуйте своєю особистою інформацією</p>
         </div>
         
         <div className="mt-4 sm:mt-0">
@@ -114,7 +114,7 @@ const Profile = () => {
                 className="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg flex items-center hover:bg-gray-200 transition-colors"
               >
                 <X className="mr-2 h-4 w-4" />
-                <span>Cancel</span>
+                <span>Скасувати</span>
               </button>
               
               <button 
@@ -122,7 +122,7 @@ const Profile = () => {
                 className="bg-primary text-white px-4 py-2 rounded-lg flex items-center hover:bg-primary/90 transition-colors"
               >
                 <Save className="mr-2 h-4 w-4" />
-                <span>Save Changes</span>
+                <span>Зберегти зміни</span>
               </button>
             </div>
           ) : (
@@ -131,7 +131,7 @@ const Profile = () => {
               className="bg-primary text-white px-4 py-2 rounded-lg flex items-center hover:bg-primary/90 transition-colors"
             >
               <Edit className="mr-2 h-4 w-4" />
-              <span>Edit Profile</span>
+              <span>Змінити профіль</span>
             </button>
           )}
         </div>
@@ -185,7 +185,7 @@ const Profile = () => {
                   {FitnessGoal[userInfo.goal]}
                 </span>
                 <span className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">
-                  {ActivityLevel[userInfo.activityLevel]} Activity
+                  {ActivityLevel[userInfo.activityLevel]} активність
                 </span>
               </div>
             </div>
@@ -196,14 +196,14 @@ const Profile = () => {
       {/* Profile Details */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="glass rounded-xl p-6">
-          <h2 className="text-xl font-bold mb-6">Personal Information</h2>
+          <h2 className="text-xl font-bold mb-6">Персональна інформація</h2>
           
           <div className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* User Name */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Full Name
+                  Повне ім'я
                 </label>
                 
                 <div className="relative">
@@ -230,7 +230,7 @@ const Profile = () => {
               {/* Email */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Email Address
+                  Поштова скринька
                 </label>
                 
                 <div className="relative">
@@ -259,7 +259,7 @@ const Profile = () => {
               {/* Age */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Age
+                  Вік
                 </label>
                 
                 <div className="relative">
@@ -278,7 +278,7 @@ const Profile = () => {
                   ) : (
                     <div className="pl-10 w-full p-2 bg-gray-50 border border-gray-100 rounded-md text-gray-700">
                       {
-                        userInfo.age ? `${userInfo.age} years` : 'Not set'
+                        userInfo.age ? `${userInfo.age} років` : 'Не вказано'
                       }
                     </div>
                   )}
@@ -288,7 +288,7 @@ const Profile = () => {
               {/* Gender */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Gender
+                  Стать
                 </label>
                 
                 <div className="relative">
@@ -303,68 +303,35 @@ const Profile = () => {
                       onChange={handleChange}
                       className="pl-10 w-full p-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
                     >
-                      <option value="" defaultChecked disabled>Not set</option>
-                      <option value="0">Male</option>
-                      <option value="1">Female</option>
-                      <option value="2">Other</option>
-                      <option value="3">Prefer not to say</option>
+                      <option value="" defaultChecked disabled>Не вказано</option>
+                      <option value="0">Чоловіча</option>
+                      <option value="1">Жіноча</option>
+                      <option value="2">Інше</option>
+                      <option value="3">Краще не говорити</option>
                     </select>
                   ) : (
                     <div className="pl-10 w-full p-2 bg-gray-50 border border-gray-100 rounded-md text-gray-700">
                       {
-                        userInfo.gender ? Gender[userInfo.gender] : 'Not set'
+                        userInfo.gender ? Gender[userInfo.gender] : 'Не вказано'
                       }
                     </div>
                   )}
                 </div>
               </div>
             </div>
-            
-            {/* Password (visible only in edit mode) */}
-            {editMode && (
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Change Password
-                </label>
-                
-                <div className="relative mb-3">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Lock className="h-5 w-5 text-gray-400" />
-                  </div>
-                  
-                  <input
-                    type="password"
-                    placeholder="Current password"
-                    className="pl-10 w-full p-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
-                  />
-                </div>
-                
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Lock className="h-5 w-5 text-gray-400" />
-                  </div>
-                  
-                  <input
-                    type="password"
-                    placeholder="New password"
-                    className="pl-10 w-full p-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
-                  />
-                </div>
-              </div>
-            )}
           </div>
         </div>
         
         {/* Health Information */}
         <div className="glass rounded-xl p-6">
-          <h2 className="text-xl font-bold mb-6">Health Information</h2>
+          <h2 className="text-xl font-bold mb-6">Інформація про здоров'я</h2>
           
           <div className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Height */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Height (cm)
+                  Зріст (см)
                 </label>
                 
                 <div className="relative">
@@ -383,7 +350,7 @@ const Profile = () => {
                   ) : (
                     <div className="pl-10 w-full p-2 bg-gray-50 border border-gray-100 rounded-md text-gray-700">
                       {
-                        userInfo.height ? `${userInfo.height} cm` : 'Not set'
+                        userInfo.height ? `${userInfo.height} см` : 'Не вказано'
                       }
                     </div>
                   )}
@@ -393,7 +360,7 @@ const Profile = () => {
               {/* Weight */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Weight (kg)
+                  Вага (кг)
                 </label>
                 
                 <div className="relative">
@@ -412,7 +379,7 @@ const Profile = () => {
                   ) : (
                     <div className="pl-10 w-full p-2 bg-gray-50 border border-gray-100 rounded-md text-gray-700">
                       {
-                        userInfo.weight ? `${userInfo.weight} kg` : 'Not set'
+                        userInfo.weight ? `${userInfo.weight} кг` : 'Не вказано'
                       }
                     </div>
                   )}
@@ -424,7 +391,7 @@ const Profile = () => {
               {/* Goal */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Fitness Goal
+                  Фітнес-ціль
                 </label>
                 
                 <div className="relative">
@@ -439,17 +406,17 @@ const Profile = () => {
                       onChange={handleChange}
                       className="pl-10 w-full p-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
                     >
-                      <option value="" defaultChecked disabled>Not set</option>
-                      <option value="0">Lose weight</option>
-                      <option value="1">Maintain weight</option>
-                      <option value="2">Gain weight</option>
-                      <option value="3">Build muscle</option>
-                      <option value="4">Improve fitness</option>
+                      <option value="" defaultChecked disabled>Не вказано</option>
+                      <option value="0">Скинути вагу</option>
+                      <option value="1">Підтримувати вагу</option>
+                      <option value="2">Набрати вагу</option>
+                      <option value="3">Побудувати м'язи</option>
+                      <option value="4">Поліпшити фізичну форму</option>
                     </select>
                   ) : (
                     <div className="pl-10 w-full p-2 bg-gray-50 border border-gray-100 rounded-md text-gray-700">
                       {
-                        userInfo.goal ? FitnessGoal[userInfo.goal] : 'Not set'
+                        userInfo.goal ? FitnessGoal[userInfo.goal] : 'Не вказано'
                       }
                     </div>
                   )}
@@ -459,7 +426,7 @@ const Profile = () => {
               {/* Activity Level */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Activity Level
+                  Рівень активності
                 </label>
                 
                 <div className="relative">
@@ -474,7 +441,7 @@ const Profile = () => {
                       onChange={handleChange}
                       className="pl-10 w-full p-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
                     >
-                      <option value="" defaultChecked disabled>Not set</option>
+                      <option value="" defaultChecked disabled>Не вказано</option>
                       <option value="0">Sedentary</option>
                       <option value="1">Light</option>
                       <option value="2">Moderate</option>
@@ -484,7 +451,7 @@ const Profile = () => {
                   ) : (
                     <div className="pl-10 w-full p-2 bg-gray-50 border border-gray-100 rounded-md text-gray-700">
                       {
-                        userInfo.activityLevel ? ActivityLevel[userInfo.activityLevel] : 'Not set'
+                        userInfo.activityLevel ? ActivityLevel[userInfo.activityLevel] : 'Не вказано'
                       }
                     </div>
                   )}
@@ -494,7 +461,7 @@ const Profile = () => {
             
             {/* BMI Calculation */}
             <div className="p-4 bg-gray-50 rounded-md">
-              <h3 className="font-medium mb-2">Body Mass Index (BMI)</h3>
+              <h3 className="font-medium mb-2">Індекс Маси Тіла (ІМТ)</h3>
               
               <div className="flex justify-between items-center">
                 <div>
@@ -502,17 +469,17 @@ const Profile = () => {
                     {
                     Math.round((userInfo.weight / Math.pow(userInfo.height / 100, 2)) * 10) / 10 
                       ? Math.round((userInfo.weight / Math.pow(userInfo.height / 100, 2)) * 10) / 10 
-                      : 'Set up all health information'
+                      : 'Налаштуйте всю інформацію про здоров\'я'
                     }
                   </div>
                   <div className="text-sm text-gray-500">
                     {(() => {
                       const bmi = userInfo.weight / Math.pow(userInfo.height / 100, 2);
-                      if (bmi < 18.5) return "Underweight";
-                      if (bmi < 25) return "Normal weight";
-                      if (bmi < 30) return "Overweight";
-                      if (isNaN(bmi)) return "Need more data";
-                      return "Obese";
+                      if (bmi < 18.5) return "Недостатня вага";
+                      if (bmi < 25) return "Нормальна вага";
+                      if (bmi < 30) return "Надмірна вага";
+                      if (isNaN(bmi)) return "Потрібно більше даних";
+                      return "Ожиріння";
                     })()}
                   </div>
                 </div>

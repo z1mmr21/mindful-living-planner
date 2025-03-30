@@ -20,7 +20,7 @@ export function ProgressCard({
   icon,
   className,
 }: ProgressCardProps) {
-  const percentage = Math.min(Math.round((value / target) * 100), 100);
+  const percentage = Math.round((value / target) * 100);
   
   return (
     <div className={cn(
@@ -62,7 +62,11 @@ export function ProgressCard({
           />
         </div>
         
-        <div className="mt-2 text-sm text-gray-500">
+        <div
+          className={`mt-2 text-sm text-gray-500 ${
+            percentage > 120 ? 'text-red-400' : percentage > 100 ? 'text-yellow-500' : ''
+          }`}
+        >
           {percentage}% of daily goal
         </div>
       </div>
