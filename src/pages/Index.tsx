@@ -79,7 +79,7 @@ const Index = () => {
     });
   }, [setHabits, user]);
   
-  const addHours = (dateString, hours) => {
+  const addHours = (dateString: string, hours: number) => {
     const date = new Date(dateString);
     date.setHours(date.getHours() + hours);
     return date.toISOString().split('T')[1].split(':').slice(0, 2).join(':');

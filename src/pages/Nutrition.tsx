@@ -1,11 +1,9 @@
-
 import { useContext, useState } from 'react';
 import { 
   Utensils, 
   Plus, 
   Apple, 
   Search,
-  ArrowRight,
   Pizza,
   Coffee,
   Beef
@@ -13,6 +11,15 @@ import {
 import { ProgressCard } from '@/components/ui/progress-card';
 import { FoodItem } from '@/components/ui/food-item';
 import { AuthContext } from '@/context/Auth/AuthProvider';
+import { 
+  Pagination, 
+  PaginationContent, 
+  PaginationItem, 
+  PaginationLink, 
+  PaginationNext, 
+  PaginationPrevious,
+  PaginationEllipsis
+} from '@/components/ui/pagination';
 
 
 const FitnessGoal = {
@@ -1021,6 +1028,8 @@ const Nutrition = () => {
   const [activeTab, setActiveTab] = useState("all");
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [dailyLog, setDailyLog] = useState<any[]>([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 6;
   
   // Filter foods based on search and category
   const filteredFoods = sampleFoods.filter(food => {
@@ -1028,6 +1037,23 @@ const Nutrition = () => {
     const matchesCategory = activeTab === "all" || food.category === activeTab;
     return matchesSearch && matchesCategory;
   });
+
+  // Calculate pagination
+  const indexOfLastItem = currentPage * itemsPerPage;
+  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+  const currentFoods = filteredFoods.slice(indexOfFirstItem, indexOfLastItem);
+  const totalPages = Math.ceil(filteredFoods.length / itemsPerPage);
+
+  // Generate page numbers array for pagination
+  const pageNumbers = [];
+  for (let i = 1; i <= totalPages; i++) {
+    pageNumbers.push(i);
+  }
+
+  // Handle page change
+  const handlePageChange = (pageNumber: number) => {
+    setCurrentPage(pageNumber);
+  };
 
   const { user } = useContext(AuthContext)
 
@@ -1157,7 +1183,7 @@ const Nutrition = () => {
             
             {/* Food Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {filteredFoods.map(food => (
+              {currentFoods.map(food => (
                 <FoodItem
                   key={food.id}
                   name={food.name}
@@ -1170,12 +1196,80 @@ const Nutrition = () => {
                 />
               ))}
               
-              {filteredFoods.length === 0 && (
+              {currentFoods.length === 0 && (
                 <div className="col-span-2 text-center py-8">
                   <p className="text-gray-500">Не знайдено продуктів, що відповідають вашим критеріям пошуку.</p>
                 </div>
               )}
             </div>
+
+            {/* Pagination */}
+            {filteredFoods.length > 0 && (
+              <Pagination className="mt-6">
+                <PaginationContent>
+                  <PaginationItem>
+                    <PaginationPrevious 
+                      href="#" 
+                      onClick={(e) => {
+                        e.preventDefault();
+                        if (currentPage > 1) {
+                          handlePageChange(currentPage - 1);
+                        }
+                      }}
+                      disabled={currentPage === 1}
+                    />
+                  </PaginationItem>
+                  
+                  {pageNumbers.map(number => {
+                    // Show limited page numbers for better UX
+                    if (
+                      number === 1 || 
+                      number === totalPages || 
+                      (number >= currentPage - 1 && number <= currentPage + 1)
+                    ) {
+                      return (
+                        <PaginationItem key={number}>
+                          <PaginationLink
+                            href="#"
+                            isActive={number === currentPage}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              handlePageChange(number);
+                            }}
+                          >
+                            {number}
+                          </PaginationLink>
+                        </PaginationItem>
+                      );
+                    }
+                    
+                    // Add ellipsis for breaks in pagination
+                    if (number === currentPage - 2 && currentPage > 3) {
+                      return <PaginationItem key="ellipsis-prev"><PaginationEllipsis /></PaginationItem>;
+                    }
+                    
+                    if (number === currentPage + 2 && currentPage < totalPages - 2) {
+                      return <PaginationItem key="ellipsis-next"><PaginationEllipsis /></PaginationItem>;
+                    }
+                    
+                    return null;
+                  })}
+                  
+                  <PaginationItem>
+                    <PaginationNext 
+                      href="#" 
+                      onClick={(e) => {
+                        e.preventDefault();
+                        if (currentPage < totalPages) {
+                          handlePageChange(currentPage + 1);
+                        }
+                      }}
+                      disabled={currentPage === totalPages}
+                    />
+                  </PaginationItem>
+                </PaginationContent>
+              </Pagination>
+            )}
           </div>
         </div>
         
