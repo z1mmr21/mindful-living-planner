@@ -1,4 +1,3 @@
-
 import { useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import { ArrowLeft } from "lucide-react";
@@ -31,5 +30,5 @@ const NotFound = () => {
     </div>
   );
 };
-
+ 
 export default NotFound;

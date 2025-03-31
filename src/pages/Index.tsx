@@ -168,50 +168,6 @@ const Index = () => {
               </a>
             </div>
           </div>
-          
-          <div className="mb-4">
-            <h2 className="text-xl font-bold">Зведення харчування</h2>
-          </div>
-          
-          <div className="space-y-4">
-            <ProgressCard 
-              title="Калорії" 
-              value={1450} 
-              target={2000} 
-              unit="ккал" 
-              color="nutrition" 
-              icon={<Utensils className="h-5 w-5" />}
-            />
-            <div className="grid grid-cols-3 gap-3">
-              <ProgressCard 
-                title="Білки" 
-                value={75} 
-                target={120} 
-                unit="г" 
-                color="health" 
-              />
-              <ProgressCard 
-                title="Вуглеводи" 
-                value={180} 
-                target={250} 
-                unit="г" 
-                color="planner" 
-              />
-              <ProgressCard 
-                title="Жири" 
-                value={45} 
-                target={65} 
-                unit="г" 
-                color="habits" 
-              />
-            </div>
-            
-            <div className="mt-2">
-              <a href="/nutrition" className="text-primary flex items-center text-sm justify-center">
-                Відстеження їжі <ArrowRight className="ml-1 h-4 w-4" />
-              </a>
-            </div>
-          </div>
         </div>
       </div>
     </div>
