@@ -62,19 +62,19 @@ export function FoodItem({
       <div className="mt-3 grid grid-cols-4 gap-2 text-center text-sm">
         <div>
           <p className="font-semibold">{calories}</p>
-          <p className="text-xs text-gray-500">Cal</p>
+          <p className="text-xs text-gray-500">ККал</p>
         </div>
         <div>
           <p className="font-semibold">{protein}g</p>
-          <p className="text-xs text-gray-500">Protein</p>
+          <p className="text-xs text-gray-500">Білок</p>
         </div>
         <div>
           <p className="font-semibold">{carbs}g</p>
-          <p className="text-xs text-gray-500">Carbs</p>
+          <p className="text-xs text-gray-500">Вуглеводи</p>
         </div>
         <div>
           <p className="font-semibold">{fat}g</p>
-          <p className="text-xs text-gray-500">Fat</p>
+          <p className="text-xs text-gray-500">Жири</p>
         </div>
       </div>
       
@@ -99,7 +99,7 @@ export function FoodItem({
           onClick={handleAdd}
           className="px-3 py-1.5 bg-nutrition-500 text-white rounded-md text-sm hover:bg-nutrition-600 transition-colors"
         >
-          Add
+          Додати
         </button>
       </div>
     </div>

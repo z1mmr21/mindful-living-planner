@@ -67,7 +67,7 @@ export function ProgressCard({
             percentage > 120 ? 'text-red-400' : percentage > 100 ? 'text-yellow-500' : ''
           }`}
         >
-          {percentage}% of daily goal
+          {percentage}% від добової цілі
         </div>
       </div>
     </div>
