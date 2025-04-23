@@ -2,8 +2,7 @@
 import { useContext, useState } from 'react';
 import { 
   User, 
-  Mail, 
-  Lock, 
+  Mail,
   Calendar, 
   Ruler, 
   Weight,
@@ -43,7 +42,7 @@ enum Gender {
 const Profile = () => {
   const [editMode, setEditMode] = useState(false);
   const { user } = useContext(AuthContext)
-  // Sample userInfo data
+
   const [userInfo, setUserInfo] = useState({
     name: user.name,
     email: user.email,
@@ -53,20 +52,53 @@ const Profile = () => {
     weight: user.weight,
     goal: user.fitnessGoal,
     activityLevel: user.activityLevel,
-    avatar: '' // In a real app, this would be a URL
+    avatarUrl: user.avatarUrl
   });
   
-  console.log(user)
-  // Form state
   const [formData, setFormData] = useState({ ...userInfo });
-  
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
   
+  const handleAvatarChange = async (event) => {
+    const file = event.target.files?.[0];
+
+    if (file) {
+      const allowedTypes = ["image/png", "image/jpeg", "image/jpg", "image/webp"];
+      
+      if (!allowedTypes.includes(file.type)) {
+        alert("Only PNG, JPG, JPEG, or WEBP files are allowed.");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('profileId', user.applicationUserId)
+      formData.append('avatar', file)
+
+      try {
+        const response = await axios.put(`${import.meta.env.VITE_API_URL}/update-avatar`, 
+          formData, 
+          {
+            headers: { "Content-Type": "multipart/form-data" }
+          }
+        );
+
+        setUserInfo(oldInfo => {
+          return {
+            ...oldInfo,
+            avatarUrl: response.data.avatarUrl
+          }
+        })
+      } catch {
+        console.error('Failed to upload avatar: ')
+      }
+    }
+  };
+
   const handleSave = async () => {
-    setUserInfo(() => ({ ...formData }));
+    setUserInfo((oldInfo) => ({ ...formData, avatarUrl: oldInfo.avatarUrl }));
 
     await axios.put(`${import.meta.env.VITE_API_URL}/api/UserProfile/update`, {
       id: user.id,
@@ -77,6 +109,7 @@ const Profile = () => {
       activityLevel: Number(formData.activityLevel),
       fitnessGoal: Number(formData.goal),
       gender: formData.gender,
+      avatarUrl: userInfo.avatarUrl
     })
 
     await axios.put(`${import.meta.env.VITE_API_URL}/update-name?fullName=${formData.name}`, {
@@ -88,6 +121,7 @@ const Profile = () => {
       activityLevel: Number(formData.activityLevel),
       fitnessGoal: Number(formData.goal),
       gender: formData.gender,
+      avatarUrl: userInfo.avatarUrl
     })
 
     setEditMode(false);
@@ -142,9 +176,9 @@ const Profile = () => {
           {/* Avatar */}
           <div className="relative">
             <div className="h-24 w-24 rounded-full bg-gray-100 flex items-center justify-center overflow-hidden border-4 border-white shadow-lg">
-              {userInfo.avatar ? (
+              {userInfo.avatarUrl ? (
                 <img 
-                  src={userInfo.avatar} 
+                  src={userInfo.avatarUrl} 
                   alt={userInfo.name} 
                   className="h-full w-full object-cover" 
                 />
@@ -154,10 +188,12 @@ const Profile = () => {
             </div>
             
             {editMode && (
-              <button className="absolute bottom-0 right-0 p-1.5 rounded-full bg-primary text-white hover:bg-primary/90 transition-colors">
+              <label className="absolute bottom-0 right-0 p-1.5 rounded-full bg-primary text-white hover:bg-primary/90 transition-colors cursor-pointer">
                 <Camera className="h-4 w-4" />
-              </button>
+                <input type="file" accept=".png, .jpg, .jpeg, .webp" className="hidden" onChange={handleAvatarChange}/>
+              </label>
             )}
+
           </div>
           
           {/* Basic Info */}
