@@ -27,14 +27,8 @@ const Index = () => {
   const { user } = useContext(AuthContext);
   const [habits, setHabits] = useState([]);
   const [totalHabitsCounter, setTotalHabitsCounter] = useState(0);
-  const [filter, setFilter] = useState("all");
-  const [openNewHabitDialog, setOpenNewHabitDialog] = useState(false);
   const [events, setEvents] = useState([]);
-  const [nextDayEvents, setNextDayEvents] = useState([]);
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
-  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
-  const [isSending, setIsSending] = useState(false);
-  const [isEventModalOpen, setIsEventModalOpen] = useState(false);
 
   useEffect(() => {
     const fetchEvents = async () => {

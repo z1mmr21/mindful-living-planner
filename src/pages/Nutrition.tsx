@@ -1343,19 +1343,19 @@ const Nutrition = () => {
             <div className="space-y-3">
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-600">Щоденні калорії</span>
-                <span className="text-sm font-medium">{KBJU.calories} ккал</span>
+                <span className="text-sm font-medium">{Number.isNaN(KBJU.calories) ? 0 : KBJU.calories} ккал</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-600">Білки</span>
-                <span className="text-sm font-medium">{KBJU.protein[0]}г - {KBJU.protein[1]}г</span>
+                <span className="text-sm font-medium">{Number.isNaN(KBJU.protein[0]) ? 0 : KBJU.protein[0]}г - {Number.isNaN(KBJU.protein[1]) ? 0 : KBJU.protein[1]}г</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-600">Вуглеводи</span>
-                <span className="text-sm font-medium">{KBJU.carbs[0]}г - {KBJU.carbs[1]}г</span>
+                <span className="text-sm font-medium">{Number.isNaN(KBJU.carbs[0]) ? 0 : KBJU.carbs[0]}г - {Number.isNaN(KBJU.carbs[1]) ? 0 : KBJU.carbs[1]}г</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-600">Жири</span>
-                <span className="text-sm font-medium">{KBJU.fats[0]}г - {KBJU.fats[1]}г</span>
+                <span className="text-sm font-medium">{Number.isNaN(KBJU.fats[0]) ? 0 : KBJU.fats[0]}г - {Number.isNaN(KBJU.fats[1]) ? 0 : KBJU.fats[1]}г</span>
               </div>
               
               <div className="pt-3 mt-2 border-t border-gray-100">

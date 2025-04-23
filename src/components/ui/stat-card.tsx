@@ -33,7 +33,7 @@ export function StatCard({
               "text-xs font-medium px-2 py-0.5 rounded-full",
               change > 50 ? "bg-green-50 text-green-600" : "bg-red-50 text-red-600"
             )}>
-                {Number(change).toFixed(0)}% сьогодні
+                {Number.isNaN(change) ? 0 : Number(change).toFixed(0)}% сьогодні
             </div>
           </div>
         </div>

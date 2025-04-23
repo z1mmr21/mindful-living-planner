@@ -182,10 +182,10 @@ const Profile = () => {
               
               <div className="flex flex-wrap gap-2 mt-4">
                 <span className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">
-                  {FitnessGoal[userInfo.goal]}
+                  {FitnessGoal[userInfo.goal] ?? 'Цiль не вказано'}
                 </span>
                 <span className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">
-                  {ActivityLevel[userInfo.activityLevel]} активність
+                  {ActivityLevel[userInfo.activityLevel] ?? 'Не вказана'} активність
                 </span>
               </div>
             </div>

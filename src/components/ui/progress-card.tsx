@@ -48,7 +48,7 @@ export function ProgressCard({
             <span className="text-gray-500 text-sm font-medium ml-1">{unit}</span>
           </span>
           <span className="text-sm text-gray-500 font-medium">
-            Target: {target} {unit}
+            Target: {Number.isNaN(target) ? 0 : target} {unit}
           </span>
         </div>
         
@@ -67,7 +67,7 @@ export function ProgressCard({
             percentage > 120 ? 'text-red-400' : percentage > 100 ? 'text-yellow-500' : ''
           }`}
         >
-          {percentage}% від добової цілі
+          {Number.isNaN(percentage) ? 0 : percentage}% від добової цілі
         </div>
       </div>
     </div>
