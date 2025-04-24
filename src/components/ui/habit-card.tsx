@@ -19,11 +19,11 @@ interface HabitCardProps {
 }
 
 enum Frequency {
-  'Daily',
-  'Three times a week',
-  'Weekly',
-  'Monthly',
-  'Custom'
+  'Щодня',
+  'Тричi на тиждень',
+  'Щотижня',
+  'Щомiсяця',
+  'Власна'
 }
 
 enum States {
